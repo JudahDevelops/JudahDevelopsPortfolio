@@ -5,6 +5,10 @@ export type Engagement = {
   status: string;
   summary: string;
   systems: string[];
+  /** Header of the system sketch on the card. */
+  screen: string;
+  /** Rubber stamp on the card: where the engagement stands. */
+  stamp: string;
   tint: "pink" | "yellow" | "white";
 };
 
@@ -21,6 +25,8 @@ export const engagements: Engagement[] = [
       "Prioritised automation backlog",
       "n8n automations in production",
     ],
+    screen: "Multonion",
+    stamp: "In production",
     tint: "white",
   },
   {
@@ -36,6 +42,8 @@ export const engagements: Engagement[] = [
       "Service charge and resident billing",
       "Buyer accounts and payment plans",
     ],
+    screen: "Developer, Abuja",
+    stamp: "Proposal delivered",
     tint: "pink",
   },
   {
@@ -46,6 +54,8 @@ export const engagements: Engagement[] = [
     summary:
       "A design and project management practice that wants spending, hours and instructions on every job recorded in one place. I built a working demo the principal can open on a phone before committing to anything.",
     systems: ["Expenditure tracking", "Time tracking", "Project control"],
+    screen: "Practice, Abuja",
+    stamp: "Demo built",
     tint: "yellow",
   },
   {
@@ -60,6 +70,8 @@ export const engagements: Engagement[] = [
       "Events office: enquiries, venue calendar, deposits",
       "Kitchen and lounge sales",
     ],
+    screen: "Centre, Abuja",
+    stamp: "Proposal delivered",
     tint: "white",
   },
 ];
@@ -139,7 +151,12 @@ export type Site = {
   stack: string[];
   href: string;
   linkLabel: string;
+  /** Shown in the browser bar on the card. */
+  domain: string;
+  /** Screenshot or photo; without one the card draws the site's CMS. */
   image?: string;
+  /** object-position for the image when cropped. */
+  focus?: string;
 };
 
 export const sites: Site[] = [
@@ -150,7 +167,8 @@ export const sites: Site[] = [
     stack: ["Next.js", "Sanity", "TypeScript", "Tailwind"],
     href: "https://www.florecersplace.com/",
     linkLabel: "Visit site",
-    image: "https://www.florecersplace.com/images/hero-1.jpg",
+    domain: "florecersplace.com",
+    image: "/work/florece.jpg",
   },
   {
     title: "Cannon Thoughts With IB",
@@ -159,7 +177,9 @@ export const sites: Site[] = [
     stack: ["React", "Sanity", "Tailwind", "Framer Motion"],
     href: "https://www.cannonthoughtswithib.com/",
     linkLabel: "Visit site",
-    image: "/cannon-hero.jpg",
+    domain: "cannonthoughtswithib.com",
+    image: "/work/cannon.jpg",
+    focus: "50% 24%",
   },
   {
     title: "The Father's Church",
@@ -168,6 +188,7 @@ export const sites: Site[] = [
     stack: ["React", "Sanity", "Bootstrap"],
     href: "https://github.com/BELSOFT-SYSTEMS/tfc_website",
     linkLabel: "View code",
+    domain: "the-fathers-church.vercel.app",
   },
   {
     title: "Belsoft admin dashboard",
@@ -176,10 +197,20 @@ export const sites: Site[] = [
     stack: ["React", "TypeScript", "Vite"],
     href: "https://github.com/JudahDevelops/belsoftLandingPage",
     linkLabel: "View code",
+    domain: "belsoft-landing-page-ashen.vercel.app",
+    image: "/work/belsoft-dashboard.jpg",
   },
 ];
 
-export const tools: { title: string; description: string; href?: string }[] = [
+export type Tool = {
+  title: string;
+  description: string;
+  href?: string;
+  /** Skill tools show their slash command in a terminal sketch. */
+  command?: string;
+};
+
+export const tools: Tool[] = [
   {
     title: "Timeblock",
     description:
@@ -189,11 +220,13 @@ export const tools: { title: string; description: string; href?: string }[] = [
     title: "Prompt engineering skill for Claude Code",
     description: "Creates, reviews, debugs and scores prompts and CLAUDE.md files.",
     href: "https://github.com/JudahDevelops/prompt-engineering-skill",
+    command: "/prompt-engineering",
   },
   {
     title: "Presentation outline skill for Claude Code",
     description: "Turns a topic into a slide-by-slide outline with a clear argument.",
     href: "https://github.com/JudahDevelops/presentation-outline-skill",
+    command: "/presentation-outline",
   },
 ];
 

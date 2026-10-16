@@ -12,9 +12,12 @@ No test suite configured.
 Single-page portfolio built with Next.js 16 (App Router) and plain CSS. The hero animation is CSS-only; the only client JS is `CabinetMotion`.
 
 - `app/page.tsx` — Header, hero (with the `Slips` figure), `<Cabinet />`, contact
-- `components/Cabinet.tsx` — The six content sections as folders (clients, method, builds, websites, tools, experience). Folder specs and card markup live here; server component
-- `components/CabinetMotion.tsx` — The only client JS. Adds `is-live` to the cabinet and drives the folder stack and card shuffle from scroll. Off under reduced motion
-- `app/cabinet.css` — Folder/card styles: static layout by default, sticky stack under `.cabinet.is-live`
+- `components/Cabinet.tsx` — The six content sections as folders (clients, method, builds, websites, tools, experience). Folder specs (tone, scroll per shuffle, card layout and size) and card markup live here; server component
+- `components/CardVisuals.tsx` — The picture half of each card: n8n workflow drawing, method ring, client module sketch + stamp, browser-framed screenshot, CMS/calendar/terminal sketches, role seal
+- `components/CabinetMotion.tsx` — The only client JS. Adds `is-live`, sizes the cabinet to its scroll timeline and drives folders and cards from scroll. Off under reduced motion
+- `app/cabinet.css` — Folder/card/visual styles: static layout by default, sticky stage under `.cabinet.is-live`
+- `lib/workflows.ts` — Generated node maps of the six n8n workflows. Regenerate with `node scripts/extract-workflows.mjs ~/Work/n8n-builder/workflows`
+- `public/work/` — Site screenshots (Florece's Place, Belsoft dashboard) and the Cannon Thoughts photo, resized for the cards
 - `scrollcraft/` — scroll-craft BRIEF.md and FINGERPRINTS.md; `lab/` (screenshots) is gitignored
 - `app/globals.css` — Design tokens on `:root` (light + dark), type scale, every section's layout
 - `app/layout.tsx` — Archivo (variable, with `wdth` axis) via `next/font/google`, metadata
@@ -31,11 +34,13 @@ Single-page portfolio built with Next.js 16 (App Router) and plain CSS. The hero
 
 ## The Filing Cabinet
 
-Every section between the hero and contact is a paper folder (`Cabinet.tsx`). Live mode: folders are sticky siblings in one `.cabinet`, each sticking `--peek` px lower than the last, so earlier folders stay behind with their tabs showing (tabs are links that jump to that folder). After each folder a `.folder-run` spacer (`--n` cards × `--step` svh) gives scroll room for the shuffle: a card slides out of the pocket, then files back into the back of the pile as the next one comes out. Desktop: pocket left, card right. Phone: card in the middle, pocket below, cards swap sideways.
+Every section between the hero and contact is a manila folder (`Cabinet.tsx`): folder on the left, its sheets on the right. Live mode puts all six in one sticky `.stage`; CabinetMotion sets the cabinet height from a timeline and, per folder, plays: the folder slides up over the last one (earlier folders stay behind, `--peek` px higher, tabs staggered in three positions and still clickable) → all its sheets slide out of the folder's open side together into a deck → each `step` of scroll sends the front sheet round to the back → the deck goes back in as the next folder arrives. Phones and portrait tablets (`max-width: 760px` or `max-aspect-ratio: 4/5`, same query in CSS and JS): deck on top, folder docked at the bottom, sheets rise out of its top.
 
+- Sheets sit between `.folder-back` (z 1) and `.folder-front` (z 20); a sheet switches above the front only once it no longer overlaps it. So `.folder` must never become a stacking context: no transform, opacity, filter, z-index or container-type on it.
+- Folder titles are printed on the front panel and tabs are the same colour as the folder (`--back`); no labels or tape. Depth shading is `--shade` mixed into `--back`/`--front`, so tab and body darken together.
 - Static fallback (no JS, reduced motion) is the same markup as a normal grid. Keep it working.
 - To add a card: add data in `lib/content.ts`; the folder's scroll length grows automatically.
-- Verify with the scroll-craft harness: `?sc-verify` in the URL adds harness markers and `html.sc-ready`. Run from a dir with `playwright-core` (e.g. `~/Work/group39-learn`): `SCROLLCRAFT_CHROME=/usr/bin/brave node ~/.claude/skills/scroll-craft/scripts/shoot.mjs --url "http://localhost:3000/?sc-verify" --out <repo>/scrollcraft/lab/shots`, plus `--width 390 --height 844` and `--height 664` for phones.
+- Verify with the scroll-craft harness: `?sc-verify` in the URL adds harness markers, `html.sc-ready` and `data-sc-timeline` (each folder's out/shuffle start in stage heights). Run from a dir with `playwright-core` (e.g. `~/Work/group39-learn`): `SCROLLCRAFT_CHROME=/usr/bin/brave node ~/.claude/skills/scroll-craft/scripts/shoot.mjs --url "http://localhost:3000/?sc-verify" --out <repo>/scrollcraft/lab/shots`, plus `--width 390 --height 844` and `--height 664` for phones.
 
 ## Content Rules
 

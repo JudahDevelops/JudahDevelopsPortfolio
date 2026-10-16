@@ -21,7 +21,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={archivo.variable}>
+    <html lang="en" className={archivo.variable} data-theme="light" style={{ colorScheme: "light" }}>
       <body>{children}</body>
     </html>
   );

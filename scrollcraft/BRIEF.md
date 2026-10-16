@@ -42,3 +42,15 @@ It's the site where every section is a folder landing on a pile, and the work co
 ## Authored silence
 
 Each card holds still for the last 40% of its step, to give reading time. That is intended dwell, not dead scroll.
+
+## Revision, 2026-10-16 (Judah's feedback on the first build)
+
+- "the folders kind of don't look like folders, the content of the folders come out from a little pocket in the folder which is not how it works in real life"
+- "what I expected was a page divided into 2, on the left would be the folder and the space on the right would be where the folder content comes out, it should come out in entirety and then shuffle through them rather than coming out of the folder turn by turn"
+- "since the folder is wide the contents of them should be wide too and the cards should have more images and look more appealing"
+- "the names on each folder should not be taped on … same for the folder tags … shouldn't they flow with the folder"
+- "by bigger i meant make them wider, revert to the original height and make it wider"
+
+What changed: each section is now a real manila folder (back panel, tab, shorter front panel with a thumb notch) on the left, wide and short. The whole deck slides out of the folder's open side at once, then each step of scroll sends the front sheet round to the back. Every card has a picture: workflow drawings from the n8n files, real screenshots, the method ring, module sketches for anonymised clients.
+
+Updated peak: "The client folder slid up, all the case files came out of it beside it, and I flipped through them one by one."
