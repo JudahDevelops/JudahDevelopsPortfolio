@@ -47,6 +47,7 @@ const OUT = 0.65; // for its cards to come out
 const RETURN_LAST = 0.6; // for the last deck to go back in
 const TRANSIT = 0.55; // share of each shuffle step spent moving; the rest holds
 const TAIL = 0.5; // hold on the last card, as a share of a step
+const LIFT = 0.45; // for the stack to rise fully into view at the end (stacked layout)
 
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const smooth = (t: number) => t * t * (3 - 2 * t);
@@ -64,6 +65,11 @@ export default function CabinetMotion({ steps }: { steps: number[] }) {
     const verify = new URLSearchParams(location.search).has("sc-verify");
     let files: File[] = [];
     let stageH = 0;
+    // Stacked layout: the docked folders hang below the stage. Before the
+    // stage lets go, the stack rises by that much so nothing is cut off.
+    let lift = 0;
+    let liftStart = Infinity;
+    let liftEnd = Infinity;
     let raf = 0;
     let live = false;
 
@@ -164,7 +170,12 @@ export default function CabinetMotion({ steps }: { steps: number[] }) {
       const last = files[files.length - 1];
       last.returnStart = y;
       last.returnEnd = y + RETURN_LAST * stageH;
-      y = last.returnEnd + 0.15 * stageH;
+      const lastFolder = rel(last.section.querySelector("[data-folder]")!, last.section.getBoundingClientRect());
+      const hang = lastFolder.b - stageH;
+      lift = hang > 0 ? hang + 32 : 0;
+      liftStart = last.returnEnd;
+      liftEnd = liftStart + (lift ? LIFT * stageH : 0);
+      y = liftEnd + 0.15 * stageH;
       const height = `${Math.round(y - top + stageH)}px`;
       if (cabinet.style.height !== height) cabinet.style.height = height;
 
@@ -231,11 +242,13 @@ export default function CabinetMotion({ steps }: { steps: number[] }) {
 
       files.forEach((f, i) => {
         const e = entered[i];
+        // Waiting folders sit just below the stage rather than hidden, so
+        // their links stay in the tab order.
         f.section.style.transform = e < 1 ? `translate3d(0, ${((1 - easeOut(e)) * f.rise).toFixed(1)}px, 0)` : "";
-        f.section.style.visibility = e > 0 ? "" : "hidden";
         let cover = 0;
         for (let j = i + 1; j < files.length; j++) cover += entered[j];
         f.section.style.setProperty("--shade", clamp(cover).toFixed(3));
+        if (e > 0 && e < 1) state.push(`${i}:in:${e.toFixed(2)}`);
 
         const out = clamp((y - f.outStart) / (f.outEnd - f.outStart));
         const back = clamp((y - f.returnStart) / (f.returnEnd - f.returnStart));
@@ -285,7 +298,15 @@ export default function CabinetMotion({ steps }: { steps: number[] }) {
         state.push(`${i}:shuffle:${(step + t).toFixed(2)}`);
       });
 
-      if (verify) cabinet.setAttribute("data-sc-verify-state", state.join("|"));
+      const l = lift && y > liftStart ? smooth(clamp((y - liftStart) / (liftEnd - liftStart))) * lift : 0;
+      stage.style.transform = l ? `translate3d(0, ${(-l).toFixed(1)}px, 0)` : "";
+
+      if (verify) {
+        state.push(`lift:${l.toFixed(0)}`);
+        // The stage's own top too: it unpins and scrolls away at the end.
+        state.push(`stage:${Math.round(stage.getBoundingClientRect().top)}`);
+        cabinet.setAttribute("data-sc-verify-state", state.join("|"));
+      }
     };
 
     const request = () => {
@@ -311,13 +332,32 @@ export default function CabinetMotion({ steps }: { steps: number[] }) {
       scrollTo({ top: targetFor(f, 0), behavior: "smooth" });
     };
 
-    // Tabbing into a sheet that is not at the front brings it there.
+    // Tabbing into a folder brings it to the top; tabbing into a sheet brings
+    // that sheet to the front. Positions update before the browser checks
+    // whether the focused element is on screen.
     const onFocus = (e: FocusEvent) => {
       if (!live) return;
-      const card = (e.target as HTMLElement).closest<HTMLElement>("[data-card]");
-      if (!card || card.hasAttribute("data-front")) return;
-      const f = files.find((x) => x.cards.includes(card));
-      if (f) scrollTo({ top: targetFor(f, f.cards.indexOf(card)), behavior: "instant" });
+      const target = e.target as HTMLElement;
+      const f = files.find((x) => x.section.contains(target));
+      if (!f) return;
+      const card = target.closest<HTMLElement>("[data-card]");
+      const y = scrollY;
+      if (card) {
+        const k = f.cards.indexOf(card);
+        const showing = y >= f.shuffleStart && y < f.returnStart;
+        if (showing && card.hasAttribute("data-front")) return;
+        scrollTo({ top: targetFor(f, k), behavior: "instant" });
+      } else {
+        if (y >= f.enterEnd && y < f.returnStart) return;
+        scrollTo({ top: targetFor(f, 0), behavior: "instant" });
+      }
+      update();
+    };
+
+    const onHash = () => {
+      if (!live) return;
+      const f = files.find((x) => `#${x.section.id}` === location.hash);
+      if (f) scrollTo({ top: targetFor(f, 0), behavior: "instant" });
     };
 
     const enable = () => {
@@ -346,10 +386,10 @@ export default function CabinetMotion({ steps }: { steps: number[] }) {
       live = false;
       cabinet.classList.remove("is-live");
       cabinet.style.removeProperty("height");
+      stage.style.removeProperty("transform");
       cabinet.querySelectorAll(".sc-mark").forEach((m) => m.remove());
       for (const f of files) {
         f.section.style.removeProperty("transform");
-        f.section.style.removeProperty("visibility");
         f.section.style.removeProperty("--shade");
         for (const c of f.cards) {
           c.removeAttribute("style");
@@ -360,6 +400,17 @@ export default function CabinetMotion({ steps }: { steps: number[] }) {
 
     const sync = () => (reduce.matches ? disable() : enable());
     sync();
+    // Headless captures do not always run a frame between a jump and the
+    // read, so under ?sc-verify the state also follows scrollY on a timer.
+    let lastY = -1;
+    const poll = verify
+      ? setInterval(() => {
+          if (scrollY !== lastY) {
+            lastY = scrollY;
+            update();
+          }
+        }, 30)
+      : 0;
     if (verify) document.documentElement.classList.add("sc-ready");
 
     // Fonts and images change heights after first paint.
@@ -371,15 +422,18 @@ export default function CabinetMotion({ steps }: { steps: number[] }) {
     reduce.addEventListener("change", sync);
     document.addEventListener("click", onClick);
     cabinet.addEventListener("focusin", onFocus);
+    addEventListener("hashchange", onHash);
 
     return () => {
       cancelAnimationFrame(raf);
+      clearInterval(poll);
       ro.disconnect();
       removeEventListener("scroll", request);
       removeEventListener("resize", onResize);
       reduce.removeEventListener("change", sync);
       document.removeEventListener("click", onClick);
       cabinet.removeEventListener("focusin", onFocus);
+      removeEventListener("hashchange", onHash);
       disable();
     };
   }, [steps]);

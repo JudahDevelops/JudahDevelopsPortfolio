@@ -41,6 +41,9 @@
    piece of card. Folders further back in the stack darken via --shade. */
 .file {
   --shade: 0;
+  /* Every corner of the card is rounded; tabs stay clear of the curve. */
+  --corner: 14px;
+  --tab-in: calc(var(--corner) + 14px);
   --back: color-mix(in srgb, var(--f-back), #0a0e2c calc(var(--shade) * 16%));
   --front: color-mix(in srgb, var(--f-front), #0a0e2c calc(var(--shade) * 16%));
 }
@@ -56,15 +59,15 @@
   inset: var(--tab-h) 0 0 0;
   z-index: 1;
   background: var(--back);
-  border-radius: 0 12px 10px 10px;
+  border-radius: var(--corner);
   box-shadow: 0 30px 60px -34px rgba(20, 28, 77, 0.6);
 }
 .folder-tab {
   position: absolute;
   /* Overlaps the panel by a few pixels so there is no seam. */
   bottom: calc(100% - 3px);
-  left: calc(3% + var(--tab) * 31.5%);
-  width: 31%;
+  left: calc(var(--tab-in) + var(--tab) * (100% - 2 * var(--tab-in)) * 0.34);
+  width: calc((100% - 2 * var(--tab-in)) * 0.32);
   height: calc(var(--tab-h) + 3px);
   display: flex;
   align-items: center;
@@ -114,7 +117,7 @@
   flex-direction: column;
   gap: 16px;
   padding: var(--front-pad, clamp(26px, 3vw, 48px));
-  border-radius: 3px 3px 10px 10px;
+  border-radius: var(--corner);
   background:
     linear-gradient(to top, transparent 22px, rgba(20, 28, 77, 0.07) 22px 23px, transparent 23px 30px,
       rgba(20, 28, 77, 0.07) 30px 31px, transparent 31px),
@@ -748,10 +751,26 @@
   padding: 0;
   z-index: 0;
 }
+/* The close takes the whole screen, so the scroll ends on it rather than
+   on a sliver of the last folder. */
 .cabinet.is-live ~ .contact {
   position: relative;
   z-index: 1;
   background: var(--paper);
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.cabinet.is-live ~ .contact > .h2,
+.cabinet.is-live ~ .contact > .footer {
+  margin-top: auto;
+}
+.cabinet.is-live ~ .contact > .contact-list {
+  margin-bottom: 72px;
+}
+.cabinet.is-live ~ .contact > .footer {
+  align-self: stretch;
 }
 .cabinet.is-live .stage {
   position: sticky;
@@ -819,6 +838,7 @@
   .cabinet.is-live .file {
     --tab-h: 34px;
     --lip: 18px;
+    --corner: 10px;
     --peek: 7px;
     --tab-font: 0.82rem;
     --title-size: clamp(1.35rem, 6.2vw, 2.2rem);

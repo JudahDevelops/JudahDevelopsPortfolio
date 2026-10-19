@@ -241,13 +241,13 @@ export const workflows: Record<string, Workflow> = {
     ],
   },
   "n8n-clouddesk-support-chatbot": {
-    w: 1500,
-    h: 560,
+    w: 1000,
+    h: 480,
     nodes: [
-      [476, 142, "trigger"],
-      [700, 142, "ai"],
-      [700, 318, "model"],
-      [924, 318, "model"],
+      [226, 102, "trigger"],
+      [450, 102, "ai"],
+      [450, 278, "model"],
+      [674, 278, "model"],
     ],
     edges: [
       [0, 1, 0],

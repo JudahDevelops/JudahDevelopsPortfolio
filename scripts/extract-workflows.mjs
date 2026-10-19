@@ -37,8 +37,8 @@ for (const [file, slug] of Object.entries(files)) {
   const w = Math.max(...xs) - x0 + 100;
   const h = Math.max(...ys) - y0 + 100;
   // Small workflows get a wider canvas so nodes never draw oversized.
-  const W = Math.max(w + PAD * 2, 1500);
-  const H = Math.max(h + PAD * 2, 560);
+  const W = Math.max(w + PAD * 2, 1000);
+  const H = Math.max(h + PAD * 2, 480);
   const ox = (W - w) / 2 - x0;
   const oy = (H - h) / 2 - y0;
   const index = new Map(nodes.map((n, i) => [n.name, i]));
