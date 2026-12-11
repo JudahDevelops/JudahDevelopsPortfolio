@@ -743,7 +743,22 @@ export default function CabinetMotion({ steps }: { steps: number[] }) {
       }
     };
 
-    const sync = () => (reduce.matches || plain ? disable() : enable());
+    // The way back from the one-page view, pointed at whichever folder is in view.
+    // Not offered under reduced motion, where the cabinet would not move anyway.
+    const back = cabinet.querySelector<HTMLAnchorElement>("[data-plain-back]");
+    const inView = plain
+      ? new IntersectionObserver(
+          (entries) => {
+            for (const e of entries) if (e.isIntersecting && back) back.href = `?#${e.target.id}`;
+          },
+          { rootMargin: "-45% 0px -45% 0px" },
+        )
+      : null;
+    if (inView) for (const s of stage.querySelectorAll("[data-file]")) inView.observe(s);
+    const sync = () => {
+      cabinet.classList.toggle("is-plain", plain && !reduce.matches);
+      return reduce.matches || plain ? disable() : enable();
+    };
     sync();
     // Arriving on the plain page from the desk's link: go to the folder asked for.
     if (plain && location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: "instant" });
@@ -774,6 +789,7 @@ export default function CabinetMotion({ steps }: { steps: number[] }) {
     return () => {
       cancelAnimationFrame(raf);
       cancelAnimationFrame(resizeRaf);
+      inView?.disconnect();
       clearInterval(poll);
       ro.disconnect();
       removeEventListener("scroll", request);

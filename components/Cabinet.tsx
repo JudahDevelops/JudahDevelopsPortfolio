@@ -305,6 +305,10 @@ export default function Cabinet() {
           <FolderFile key={f.id} folder={f} index={i} />
         ))}
       </div>
+      {/* On the one-page view (?static): back to the moving cabinet, at the folder in view. */}
+      <a className="plain-back" href="?#method" data-plain-back>
+        Back to the folders
+      </a>
       <CabinetMotion steps={folders.map((f) => f.step)} />
     </div>
   );

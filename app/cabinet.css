@@ -1242,3 +1242,53 @@
   visibility: hidden;
   pointer-events: none;
 }
+
+/* The way back from the one-page view (?static), bottom left, clear of the
+   floating Email button on the right. */
+.plain-back {
+  display: none;
+}
+.cabinet.is-plain .plain-back {
+  position: fixed;
+  z-index: 50;
+  left: var(--page-x);
+  bottom: max(14px, env(safe-area-inset-bottom));
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 20px;
+  border-radius: 12px;
+  background: var(--ink);
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.7), 0 12px 22px -10px rgba(20, 28, 77, 0.55);
+  -webkit-tap-highlight-color: transparent;
+}
+@media (max-width: 760px) {
+  .cabinet.is-plain .plain-back {
+    left: 14px;
+    min-height: 52px;
+    padding: 0 16px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cabinet.is-plain .plain-back {
+    transition-property: scale;
+    transition-duration: 150ms;
+    transition-timing-function: ease-out;
+  }
+  .cabinet.is-plain .plain-back:active {
+    scale: 0.96;
+  }
+}
+@media (hover: hover) {
+  .cabinet.is-plain .plain-back:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+}
+/* Room under the footer so the fixed buttons never sit on it at the end. */
+.cabinet.is-plain ~ .contact .contact-inner {
+  padding-bottom: 96px;
+}
