@@ -1,258 +1,208 @@
-export type Engagement = {
-  who: string;
-  where: string;
-  role: string;
-  status: string;
-  summary: string;
-  systems: string[];
-  /** Header of the system sketch on the card. */
-  screen: string;
-  /** Rubber stamp on the card: where the engagement stands. */
-  stamp: string;
-  tint: "pink" | "yellow" | "white";
+/** A screenshot shown in a browser frame on a card. */
+export type Shot = {
+  src: string;
+  /** What the browser bar says: a domain, or what the screen is. */
+  label: string;
+  alt: string;
+  /** object-position when the frame crops the picture. */
+  focus?: string;
+  /** Enlarges the picture about `focus`, so the part that proves the work is readable. */
+  zoom?: number;
 };
-
-export const engagements: Engagement[] = [
-  {
-    who: "Multonion",
-    where: "B2B marketplace digitising African trade",
-    role: "Chief AI Officer",
-    status: "2026 to present",
-    summary:
-      "I own the company's AI strategy. I map how each team works, rate every opportunity on impact and effort, then build and roll out the automations that rank highest.",
-    systems: [
-      "Workflow map of the business",
-      "Prioritised automation backlog",
-      "n8n automations in production",
-    ],
-    screen: "Multonion",
-    stamp: "In production",
-    tint: "white",
-  },
-  {
-    who: "Property developer",
-    where: "Abuja",
-    role: "Discovery and system design",
-    status: "Proposal delivered, Sep 2026",
-    summary:
-      "A growing developer running procurement, units and buyer payments on spreadsheets. Three site visits with the director, storekeeper, secretary and accountant, then a four-phase plan to move it into one controlled system.",
-    systems: [
-      "Procurement and expenditure control",
-      "Property and document register",
-      "Service charge and resident billing",
-      "Buyer accounts and payment plans",
-    ],
-    screen: "Developer, Abuja",
-    stamp: "Proposal delivered",
-    tint: "pink",
-  },
-  {
-    who: "Project management and design practice",
-    where: "Abuja",
-    role: "Discovery, proposal and working demo",
-    status: "Demo built, Sep 2026",
-    summary:
-      "A design and project management practice that wants spending, hours and instructions on every job recorded in one place. I built a working demo the principal can open on a phone before committing to anything.",
-    systems: ["Expenditure tracking", "Time tracking", "Project control"],
-    screen: "Practice, Abuja",
-    stamp: "Demo built",
-    tint: "yellow",
-  },
-  {
-    who: "Events and leisure centre",
-    where: "Abuja",
-    role: "Discovery, proposal and proposal site",
-    status: "Proposal delivered, Sep 2026",
-    summary:
-      "A gym, an events venue and a restaurant, each keeping its own books. One system in three phases, with a dashboard the board reads on their phones.",
-    systems: [
-      "Gym entry and memberships",
-      "Events office: enquiries, venue calendar, deposits",
-      "Kitchen and lounge sales",
-    ],
-    screen: "Centre, Abuja",
-    stamp: "Proposal delivered",
-    tint: "white",
-  },
-];
 
 export const method: { step: string; detail: string }[] = [
-  { step: "Understand", detail: "How the business makes money, who does what, where it slows down." },
-  { step: "Map", detail: "Every repeatable process: trigger, steps, people, tools, output." },
-  { step: "Suggest", detail: "Where automation or AI removes work from each process." },
-  { step: "Check feasibility", detail: "What can be built, with which tools, at what effort." },
-  { step: "Prioritise", detail: "High impact and low effort goes first." },
-  { step: "Build", detail: "Working systems, mostly in n8n with Claude or DeepSeek." },
-  { step: "Present", detail: "Show it running on the client's own data." },
-  { step: "Implement", detail: "Put it into daily use, one phase at a time." },
-  { step: "Train", detail: "The people using it can run it without me." },
-  { step: "Review", detail: "Measure what changed, then pick the next process." },
-];
-
-export type Build = {
-  title: string;
-  description: string;
-  stack: string[];
-  github: string;
-  demo?: string;
-};
-
-export const builds: Build[] = [
   {
-    title: "Lead enrichment pipeline",
-    description:
-      "Reads raw leads from Google Sheets, verifies emails with Hunter.io, writes a personalised opening line for each with DeepSeek, and returns the enriched list with a Slack summary.",
-    stack: ["n8n", "Apollo.io", "Hunter.io", "DeepSeek", "Google Sheets", "Slack"],
-    github: "https://github.com/JudahDevelops/n8n-ai-lead-enrichment-pipeline",
-    demo: "https://www.youtube.com/watch?v=UClQIUK7IYc",
+    step: "Understand",
+    detail: "I spend time with the people doing the work and learn how the business really runs.",
   },
   {
-    title: "Sheet to HubSpot and Instantly campaign launcher",
-    description:
-      "Creates or updates each lead in HubSpot, enrols them in an Instantly.ai campaign with personalised copy, marks them as sent and posts a summary to Slack.",
-    stack: ["n8n", "HubSpot", "Instantly.ai", "DeepSeek", "Google Sheets", "Slack"],
-    github: "https://github.com/JudahDevelops/n8n-sheet-to-hubspot-instantly",
-    demo: "https://www.youtube.com/watch?v=UhG0-olnHBM",
+    step: "Map",
+    detail: "I write down every task done by hand: who does it, how often, and where it gets stuck.",
   },
   {
-    title: "Gmail reply classifier and CRM router",
-    description:
-      "Checks Gmail every minute, sorts each reply from a HubSpot contact into one of nine intents, updates the contact to match and alerts the team in Slack.",
-    stack: ["n8n", "Gmail", "DeepSeek", "HubSpot", "Slack"],
-    github: "https://github.com/JudahDevelops/n8n-gmail-reply-classifier-crm-router",
-    demo: "https://www.youtube.com/watch?v=jd1gciIHBGo",
+    step: "Build",
+    detail: "I build the system and test it on your own records before you commit to anything.",
   },
   {
-    title: "Support ticket triage and router",
-    description:
-      "Takes tickets from a webhook, classifies them with structured AI output, logs them, sends sales enquiries to HubSpot and replies to the customer automatically.",
-    stack: ["n8n", "DeepSeek", "Gmail", "Google Sheets", "HubSpot", "Slack"],
-    github: "https://github.com/JudahDevelops/n8n-ai-support-ticket-triage-router",
-  },
-  {
-    title: "Invoice reminders and payment follow-up",
-    description:
-      "Every morning at 9, finds unpaid invoices past due, scores how urgent each is, sends a written reminder and escalates the overdue ones to Slack.",
-    stack: ["n8n", "Google Sheets", "OpenAI", "Gmail", "Slack"],
-    github: "https://github.com/JudahDevelops/n8n-smart-invoice-reminder-payment-reconciler",
-  },
-  {
-    title: "Customer support chatbot",
-    description:
-      "A chat agent that answers support questions and remembers the conversation so far.",
-    stack: ["n8n", "DeepSeek"],
-    github: "https://github.com/JudahDevelops/n8n-clouddesk-support-chatbot",
+    step: "Train",
+    detail: "Your team learns to run it, and it goes into daily use one phase at a time.",
   },
 ];
 
 export type Site = {
   title: string;
   description: string;
-  stack: string[];
   href: string;
   linkLabel: string;
   /** Shown in the browser bar on the card. */
   domain: string;
-  /** Screenshot or photo; without one the card draws the site's CMS. */
+  /** Screenshot or photo; without one the card draws the site's editor. */
   image?: string;
   /** object-position for the image when cropped. */
   focus?: string;
+  stack: string[];
+  /** Public code, when the site's link is the live site. */
+  code?: string;
 };
 
 export const sites: Site[] = [
   {
-    title: "Florece's Place",
+    title: "Florecer's Place",
     description:
-      "Online store for a Nigerian fashion brand, with payments, naira and dollar pricing, and a CMS the brand updates without a developer.",
-    stack: ["Next.js", "Sanity", "TypeScript", "Tailwind"],
+      "An online store for a Nigerian fashion brand. It takes payments, shows prices in naira and dollars, and the brand edits its own pages without a developer.",
     href: "https://www.florecersplace.com/",
     linkLabel: "Visit site",
     domain: "florecersplace.com",
     image: "/work/florece.jpg",
+    stack: ["Next.js", "TypeScript", "Sanity", "Tailwind CSS"],
   },
   {
     title: "Cannon Thoughts With IB",
     description:
-      "Site for a leadership coach: programmes, articles, testimonials and an enquiry form.",
-    stack: ["React", "Sanity", "Tailwind", "Framer Motion"],
+      "A site for a leadership coach, with programmes, articles, testimonials and an enquiry form.",
     href: "https://www.cannonthoughtswithib.com/",
     linkLabel: "Visit site",
     domain: "cannonthoughtswithib.com",
     image: "/work/cannon.jpg",
     focus: "50% 24%",
+    stack: ["React", "Sanity", "Tailwind CSS", "Framer Motion", "EmailJS"],
   },
   {
     title: "The Father's Church",
     description:
-      "Church website with sermons, events and a media gallery, all edited by the church team in Sanity.",
-    stack: ["React", "Sanity", "Bootstrap"],
+      "A church website with sermons, events and a media gallery. The church team keeps it up to date themselves.",
     href: "https://github.com/BELSOFT-SYSTEMS/tfc_website",
     linkLabel: "View code",
     domain: "the-fathers-church.vercel.app",
+    stack: ["React", "Sanity", "Bootstrap 5", "React Router"],
   },
   {
     title: "Belsoft admin dashboard",
-    description:
-      "Internal dashboard for job oversight, account management and performance metrics.",
-    stack: ["React", "TypeScript", "Vite"],
+    description: "An internal dashboard for tracking jobs, accounts and how the team is doing.",
     href: "https://github.com/JudahDevelops/belsoftLandingPage",
     linkLabel: "View code",
     domain: "belsoft-landing-page-ashen.vercel.app",
     image: "/work/belsoft-dashboard.jpg",
+    stack: ["React", "TypeScript", "Vite"],
   },
 ];
 
 export type Tool = {
   title: string;
   description: string;
-  href?: string;
-  /** Skill tools show their slash command in a terminal sketch. */
-  command?: string;
+  /** Without a screenshot the card draws a calendar. */
+  shot?: Shot;
+  stack: string[];
+  /** Public code. */
+  code: string;
 };
 
 export const tools: Tool[] = [
   {
+    title: "Group 39 Learn",
+    description:
+      "A coding course I'm building for my university project group, so everyone can help build our hostel management system. It has short lessons, quizzes and workshops where the code runs in the browser. Still in development.",
+    shot: {
+      src: "/work/learning-platform.jpg",
+      label: "Group 39 Learn",
+      alt: "A workshop step: instructions, a code editor and a live preview of a cafeteria menu",
+      focus: "50% 30%",
+      zoom: 1.3,
+    },
+    stack: ["React", "TypeScript", "Vite", "Supabase", "CodeMirror", "Playwright"],
+    code: "https://github.com/JudahDevelops/group39-learn",
+  },
+  {
     title: "Timeblock",
     description:
-      "A time-blocking calendar where every event opens into a full block editor, with two-way Google Calendar sync. In development.",
+      "A calendar for planning the day in blocks. Every event opens into its own page of notes, and it stays in sync with Google Calendar both ways. Still in development.",
+    stack: ["Next.js", "TypeScript", "Supabase", "PostgreSQL", "Drizzle ORM", "TanStack Query"],
+    code: "https://github.com/JudahDevelops/timeblock",
   },
   {
-    title: "Prompt engineering skill for Claude Code",
-    description: "Creates, reviews, debugs and scores prompts and CLAUDE.md files.",
-    href: "https://github.com/JudahDevelops/prompt-engineering-skill",
-    command: "/prompt-engineering",
-  },
-  {
-    title: "Presentation outline skill for Claude Code",
-    description: "Turns a topic into a slide-by-slide outline with a clear argument.",
-    href: "https://github.com/JudahDevelops/presentation-outline-skill",
-    command: "/presentation-outline",
+    title: "This site",
+    description:
+      "The page you are on. The filing cabinet is my own scroll-driven code, with no animation library, and it falls back to a plain layout when motion is turned off.",
+    shot: {
+      src: "/work/portfolio.jpg",
+      label: "This site",
+      alt: "This site's first screen: the name on a folder, the headline and the paper notes beside the same jobs as system cards",
+    },
+    stack: ["Next.js", "TypeScript", "CSS"],
+    code: "https://github.com/JudahDevelops/JudahDevelopsPortfolio",
   },
 ];
 
-export const experience: { org: string; role: string; when: string; detail: string }[] = [
+export type Role = {
+  org: string;
+  role: string;
+  when: string;
+  /** Official logo; without one the card shows initials. */
+  logo?: string;
+  initials?: string;
+  href?: string;
+  linkLabel?: string;
+};
+
+export const experience: Role[] = [
   {
     org: "Multonion",
-    role: "Chief AI Officer",
+    role: "Building systems and AI automations",
     when: "2026 to present",
-    detail: "AI strategy and automation for a B2B trade marketplace.",
-  },
-  {
-    org: "Independent",
-    role: "AI and automation consultant",
-    when: "2026 to present",
-    detail: "Discovery, proposals and systems for businesses in Abuja.",
+    logo: "/logos/multonion.svg",
+    href: "https://www.multonion.com/",
+    linkLabel: "multonion.com",
   },
   {
     org: "Belsoft Systems",
     role: "Frontend developer",
-    when: "Jul 2025 to present",
-    detail: "Production sites and dashboards for clients, design through deployment.",
+    when: "Jul 2025 to Jun 2026",
+    logo: "/logos/belsoft.png",
+    href: "https://www.belsoftsystems.com/",
+    linkLabel: "belsoftsystems.com",
   },
   {
-    org: "Nile University of Abuja",
+    org: "Nile University of Nigeria",
     role: "BSc Computer Science",
     when: "In progress",
-    detail: "",
+    logo: "/logos/nile.svg",
+  },
+];
+
+export type SkillGroup = {
+  area: string;
+  tools: string[];
+  /** Where it shows on this page, or public code. */
+  proof: { label: string; href: string }[];
+};
+
+export const skills: SkillGroup[] = [
+  {
+    area: "Frontend",
+    tools: ["React", "Next.js", "TypeScript", "JavaScript", "Tailwind CSS", "Framer Motion", "Bootstrap 5"],
+    proof: [
+      { label: "Websites", href: "#websites" },
+      { label: "This site's code", href: "https://github.com/JudahDevelops/JudahDevelopsPortfolio" },
+    ],
+  },
+  {
+    area: "Backend and data",
+    tools: ["Supabase", "PostgreSQL", "Drizzle ORM", "SQLite", "Python", "FastAPI", "SQLAlchemy"],
+    proof: [{ label: "Timeblock's code", href: "https://github.com/JudahDevelops/timeblock" }],
+  },
+  {
+    area: "Automation",
+    tools: ["n8n", "API integrations", "Apollo.io", "Google Sheets", "Gmail", "HubSpot", "Slack"],
+    proof: [{ label: "Six public workflows", href: "https://github.com/JudahDevelops?tab=repositories&q=n8n" }],
+  },
+  {
+    area: "AI",
+    tools: ["Claude", "GPT", "DeepSeek", "Classifying messages", "Lead enrichment"],
+    proof: [{ label: "Reply classifier workflow", href: "https://github.com/JudahDevelops/n8n-gmail-reply-classifier-crm-router" }],
+  },
+  {
+    area: "Testing and tools",
+    tools: ["Git", "GitHub Actions", "Playwright", "Vitest", "pytest", "Vite", "Sanity"],
+    proof: [{ label: "Group 39 Learn's code", href: "https://github.com/JudahDevelops/group39-learn" }],
   },
 ];

@@ -19,22 +19,17 @@
   scroll-margin-top: 16px;
 }
 
-.file[data-tone="manila"] { --f-front: #ead9ac; --f-back: #d9c48a; --f-soft: #4b4530; }
-.file[data-tone="slate"]  { --f-front: #cdd7ec; --f-back: #b5c2df; --f-soft: #36405e; }
-.file[data-tone="sage"]   { --f-front: #cadec4; --f-back: #b0cca8; --f-soft: #34482f; }
-.file[data-tone="rose"]   { --f-front: #f0ced6; --f-back: #e3b3bf; --f-soft: #5a3540; }
-.file[data-tone="straw"]  { --f-front: #eee293; --f-back: #dfd06e; --f-soft: #4c4520; }
-.file[data-tone="teal"]   { --f-front: #c1e1de; --f-back: #a3cfca; --f-soft: #26484a; }
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .file { --f-ink: #eef0fa; }
-  :root:not([data-theme="light"]) .file[data-tone="manila"] { --f-front: #463c27; --f-back: #382f1d; --f-soft: #d8cdb0; }
-  :root:not([data-theme="light"]) .file[data-tone="slate"]  { --f-front: #2d3b6b; --f-back: #222d55; --f-soft: #c4cdea; }
-  :root:not([data-theme="light"]) .file[data-tone="sage"]   { --f-front: #2a4534; --f-back: #203628; --f-soft: #c1d6bd; }
-  :root:not([data-theme="light"]) .file[data-tone="rose"]   { --f-front: #533046; --f-back: #432537; --f-soft: #e6c6d0; }
-  :root:not([data-theme="light"]) .file[data-tone="straw"]  { --f-front: #4a4421; --f-back: #3b3619; --f-soft: #ddd5a6; }
-  :root:not([data-theme="light"]) .file[data-tone="teal"]   { --f-front: #24494c; --f-back: #1b3a3c; --f-soft: #b9d9d6; }
-}
+/* One colour per job, wherever it appears: the folder, its tab in the
+   header, its row in the hero, its record on the desk's computer.
+   --f-accent is the dark shade for links and marks (4.5:1 on paper,
+   white, the copy sheets and the folder itself). */
+[data-tone="manila"] { --f-front: #ead9ac; --f-back: #d9c48a; --f-soft: #4b4530; --f-accent: #7a5a10; }
+[data-tone="slate"]  { --f-front: #cdd7ec; --f-back: #b5c2df; --f-soft: #36405e; --f-accent: #33508c; }
+[data-tone="sage"]   { --f-front: #cadec4; --f-back: #b0cca8; --f-soft: #34482f; --f-accent: #3a6833; }
+[data-tone="rose"]   { --f-front: #f0ced6; --f-back: #e3b3bf; --f-soft: #5a3540; --f-accent: #8e3450; }
+[data-tone="straw"]  { --f-front: #eee293; --f-back: #dfd06e; --f-soft: #4c4520; --f-accent: #625a0b; }
+[data-tone="teal"]   { --f-front: #c1e1de; --f-back: #a3cfca; --f-soft: #26484a; --f-accent: #1c645e; }
+[data-tone="lilac"]  { --f-front: #dccdee; --f-back: #c6b2e0; --f-soft: #44345f; --f-accent: #5d3f94; }
 
 /* ---------- The folder ----------
    One colour per panel, shared by the tab so tab and folder read as one
@@ -64,18 +59,21 @@
 }
 .folder-tab {
   position: absolute;
-  /* Overlaps the panel by a few pixels so there is no seam. */
+  /* Overlaps the panel by a few pixels so there is no seam. Each folder
+     has its own share of the width (--tabs, set on the stage), so every
+     tab shows in the stack. */
   bottom: calc(100% - 3px);
-  left: calc(var(--tab-in) + var(--tab) * (100% - 2 * var(--tab-in)) * 0.34);
-  width: calc((100% - 2 * var(--tab-in)) * 0.32);
+  left: calc(var(--tab-in) + var(--tab) * (100% - 2 * var(--tab-in)) / var(--tabs, 6) + 3px);
+  width: calc((100% - 2 * var(--tab-in)) / var(--tabs, 6) - 6px);
   height: calc(var(--tab-h) + 3px);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 0 14px 3px;
+  padding: 0 8px 3px;
   border-radius: 12px 12px 0 0;
   background: var(--back);
-  color: var(--f-ink);
+  /* Blank on the desk; printed once the folder is filed. */
+  color: color-mix(in srgb, var(--f-ink) calc(var(--printed, 1) * 100%), transparent);
   font-weight: 720;
   font-stretch: 112%;
   font-size: var(--tab-font, 0.95rem);
@@ -100,8 +98,27 @@
   left: calc(100% - 0.5px);
   background: radial-gradient(circle at 100% 0, transparent 11.5px, var(--back) 12px);
 }
-.folder-tab:hover {
-  color: var(--biro);
+@media (hover: hover) {
+  /* Ink stays (9:1 on every tab colour); hover underlines. */
+  .folder-tab:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+  }
+}
+.folder-tab,
+.folder-index button {
+  -webkit-tap-highlight-color: transparent;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .folder-index button {
+    transition-property: scale;
+    transition-duration: 150ms;
+    transition-timing-function: ease-out;
+  }
+  .folder-index button:active {
+    scale: 0.96;
+  }
 }
 .folder-tab:focus-visible {
   outline-offset: -6px;
@@ -126,8 +143,44 @@
   /* The thumb notch every real folder has. */
   mask: radial-gradient(circle 22px at 50% 0, transparent 21px, #000 22px);
 }
-.folder-label {
-  max-width: 100%;
+.folder-title,
+.folder-count,
+.folder-index {
+  opacity: var(--printed, 1);
+}
+/* The folder's label on the desk, in biro, struck out before it is filed. */
+.folder-scrawl {
+  position: absolute;
+  left: var(--front-pad, clamp(26px, 3vw, 48px));
+  top: calc(var(--front-pad, clamp(26px, 3vw, 48px)) * 0.3);
+  color: #22306e;
+  font-family: var(--font-hand), cursive;
+  font-size: calc(var(--title-size, 2.4rem) * 1.55);
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  rotate: -3deg;
+  opacity: var(--scrawl, 0);
+  pointer-events: none;
+}
+.folder-scrawl svg {
+  position: absolute;
+  left: -4%;
+  top: 30%;
+  width: 108%;
+  height: 0.45em;
+  overflow: visible;
+}
+.folder-scrawl path {
+  fill: none;
+  stroke: var(--flag);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: calc(1 - var(--strike, 1));
+}
+.cabinet:not(.is-live) .folder-scrawl {
+  display: none;
 }
 .folder-title {
   font-stretch: 125%;
@@ -138,21 +191,68 @@
   max-width: 13ch;
   text-wrap: balance;
 }
-.folder-intro {
-  margin-top: 0.9em;
-  max-width: 40ch;
-  color: var(--f-soft);
-  font-size: var(--intro-size, 0.95rem);
-  line-height: 1.45;
-  text-wrap: pretty;
+/* The folder's sheets, the one in front marked; each jumps to its sheet. */
+.folder-index {
+  display: grid;
+  justify-items: start;
+  gap: 2px;
+  margin-top: 4px;
+  list-style: none;
+  font-size: clamp(0.95rem, 1.05vw, 1.2rem);
 }
+.folder-index button {
+  position: relative;
+  min-height: 36px;
+  padding: 4px 10px 4px 18px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--f-soft);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+.folder-index button::before {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.35;
+  translate: 0 -50%;
+}
+.folder-index button[aria-current] {
+  color: var(--f-ink);
+  font-weight: 760;
+}
+.folder-index button[aria-current]::before {
+  width: 8px;
+  height: 8px;
+  opacity: 1;
+  background: var(--f-accent);
+}
+@media (hover: hover) {
+  .folder-index button:hover {
+    color: var(--f-ink);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+.cabinet:not(.is-live) .folder-index {
+  display: none;
+}
+/* Only as wide as its words: on phones the floating Email button sits in
+   the folder's empty bottom-right corner. */
 .folder-count {
+  align-self: flex-start;
   margin-top: auto;
   color: var(--f-soft);
-  font-size: var(--count-size, 0.78rem);
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-size: var(--count-size, 0.9rem);
+  font-weight: 650;
 }
 
 /* ---------- Sheets ---------- */
@@ -186,12 +286,17 @@
 .card-sheet[data-layout="wide"] {
   grid-template-rows: minmax(0, 1fr) auto;
 }
+.card-sheet[data-layout="list"] {
+  grid-template-rows: minmax(0, 1fr);
+  padding: 1.4em 1.5em;
+}
 .card-visual {
   position: relative;
   min-height: 0;
   overflow: hidden;
+  border: 1px solid transparent;
   border-radius: 2px;
-  background: var(--visual-bg);
+  background: var(--visual-bg) padding-box;
   box-shadow: inset 0 0 0 1px rgba(20, 28, 77, 0.08);
 }
 .card-body {
@@ -208,17 +313,13 @@
   .card-sheet[data-layout] {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: minmax(0, 1fr) auto;
-    font-size: clamp(0.8rem, 3.9cqw, 0.96rem);
+    font-size: clamp(0.875rem, 3.9cqw, 1rem);
+  }
+  .card-sheet[data-layout="list"] {
+    padding: 1em 1.05em;
   }
   .card-body {
     padding: 0 0.15em;
-  }
-  .sys .stamp {
-    top: 4%;
-    bottom: auto;
-    right: 4%;
-    font-size: 0.68em;
-    border-width: 2px;
   }
 }
 
@@ -237,7 +338,7 @@
 .card-meta,
 .card-role {
   color: var(--graphite);
-  font-size: 0.88em;
+  font-size: max(12px, 0.88em);
   font-weight: 600;
 }
 .card-role {
@@ -252,32 +353,6 @@
 .card-text-lg {
   font-size: 1.12em;
 }
-.card-foot {
-  margin-top: auto;
-  padding-top: 0.6em;
-  border-top: 1px solid color-mix(in srgb, var(--ink) 16%, transparent);
-  font-weight: 700;
-  font-size: 0.9em;
-  color: var(--biro);
-}
-.card-foot-quiet {
-  color: var(--graphite);
-  font-weight: 600;
-}
-.chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.35em;
-  list-style: none;
-}
-.chips li {
-  padding: 0.18em 0.6em;
-  border-radius: 99px;
-  border: 1px solid color-mix(in srgb, var(--ink) 22%, transparent);
-  font-size: 0.78em;
-  font-weight: 600;
-  white-space: nowrap;
-}
 .card-links {
   display: flex;
   flex-wrap: wrap;
@@ -286,8 +361,112 @@
   font-weight: 700;
 }
 .card-links a {
-  color: var(--biro);
+  color: var(--f-accent);
   text-underline-offset: 3px;
+}
+
+/* What it is built with: small typed labels in the folder's colour. */
+.stack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35em;
+  list-style: none;
+}
+.stack li {
+  padding: calc(0.16em - 1px) calc(0.5em - 1px) calc(0.18em - 1px);
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--f-front) 60%, var(--sheet));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--f-back) 90%, transparent);
+  color: var(--ink);
+  font: 500 max(11px, 0.74em) / 1.35 var(--mono);
+  white-space: nowrap;
+}
+
+/* Method: the four steps on one sheet. */
+.steps {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: center;
+  gap: 1.6em 1.8em;
+  font-size: 1.2em;
+  height: 100%;
+  list-style: none;
+}
+.steps li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-content: start;
+  column-gap: 0.7em;
+  row-gap: 0.25em;
+}
+.steps-num {
+  grid-row: span 2;
+  min-width: 1.1em;
+  color: var(--f-accent);
+  font-size: 2.6em;
+  font-weight: 800;
+  font-stretch: 125%;
+  line-height: 0.9;
+}
+.steps .card-text {
+  font-size: 0.95em;
+  line-height: 1.45;
+}
+@container card (max-width: 500px) {
+  .steps {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.8em;
+    font-size: 1em;
+  }
+  .steps-num {
+    font-size: 2em;
+  }
+}
+
+/* Skills: one ruled row per area, with where to see it. */
+.skills {
+  display: grid;
+  align-content: center;
+  height: 100%;
+  list-style: none;
+}
+.skills > li {
+  display: grid;
+  grid-template-columns: 8.5em minmax(0, 1fr);
+  column-gap: 1em;
+  row-gap: 0.35em;
+  padding-block: 0.6em;
+  border-bottom: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
+}
+.skills > li:last-child {
+  border-bottom: 0;
+}
+.skills-area {
+  grid-row: span 2;
+  font-size: 1.02em;
+  font-weight: 760;
+  font-stretch: 115%;
+  line-height: 1.2;
+}
+.skills-proof {
+  color: var(--graphite);
+  font-size: max(11px, 0.78em);
+  font-weight: 600;
+}
+.skills-proof a {
+  color: var(--f-accent);
+  text-underline-offset: 3px;
+}
+@container card (max-width: 560px) {
+  .skills > li {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 0.25em;
+    padding-block: 0.45em;
+  }
+  .skills-area {
+    grid-row: auto;
+  }
 }
 .sr-only {
   position: absolute;
@@ -305,194 +484,6 @@
   height: 8px;
   background: radial-gradient(circle 3.5px at 4px 4px, currentColor 3px, transparent 3.5px) 0 0 / 11px 8px;
   opacity: 0.55;
-}
-
-/* n8n canvas */
-.wf-canvas {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(circle, color-mix(in srgb, var(--ink) 18%, transparent) 1px, transparent 1.3px) 0 0 / 14px 14px,
-    var(--visual-bg);
-}
-.wf {
-  position: absolute;
-  left: 4%;
-  top: 7%;
-  width: 92%;
-  height: 74%;
-  overflow: visible;
-}
-.wf-edge {
-  fill: none;
-  stroke: color-mix(in srgb, var(--ink) 50%, transparent);
-  stroke-width: 1.4;
-  vector-effect: non-scaling-stroke;
-}
-.wf-edge.is-ai {
-  stroke-dasharray: 3 3;
-}
-.wf-body {
-  fill: var(--sheet);
-  stroke: var(--ink);
-  stroke-width: 1.4;
-  vector-effect: non-scaling-stroke;
-}
-.wf-mark {
-  fill: none;
-  stroke: var(--ink);
-  stroke-width: 1.6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  vector-effect: non-scaling-stroke;
-}
-.wf-mark-fill {
-  fill: var(--ink);
-}
-.wf-node.is-trigger .wf-body {
-  fill: var(--biro);
-  stroke: var(--biro);
-}
-.wf-node.is-trigger .wf-mark-fill {
-  fill: var(--sheet);
-}
-.wf-node.is-ai .wf-body {
-  fill: var(--copy-pink);
-}
-.wf-node.is-model .wf-body {
-  fill: var(--copy-yellow);
-}
-.wf-node.is-logic .wf-body {
-  fill: var(--paper);
-}
-.wf-caption {
-  position: absolute;
-  left: 0.8em;
-  bottom: 0.7em;
-  padding: 0.15em 0.65em;
-  border-radius: 99px;
-  background: var(--sheet);
-  border: 1px solid color-mix(in srgb, var(--ink) 16%, transparent);
-  color: var(--graphite);
-  font-size: 0.74em;
-  font-weight: 700;
-}
-
-/* Method ring */
-.ring {
-  position: absolute;
-  inset: 7%;
-  width: 86%;
-  height: 86%;
-}
-.ring-track {
-  fill: none;
-  stroke: color-mix(in srgb, var(--ink) 16%, transparent);
-  stroke-width: 2;
-}
-.ring-done {
-  fill: none;
-  stroke: var(--biro);
-  stroke-width: 4;
-  stroke-linecap: round;
-}
-.ring-dot.is-done {
-  fill: var(--biro);
-}
-.ring-dot.is-next {
-  fill: var(--sheet);
-  stroke: color-mix(in srgb, var(--ink) 34%, transparent);
-  stroke-width: 2;
-}
-.ring-dot.is-now {
-  fill: var(--biro);
-  stroke: var(--sheet);
-  stroke-width: 5;
-}
-.ring-num {
-  fill: var(--ink);
-  font-size: 104px;
-  font-weight: 800;
-  font-stretch: 125%;
-}
-.ring-of {
-  fill: var(--graphite);
-  font-size: 15px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-
-/* Client system sketch */
-.sys {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  padding: 9% 8%;
-}
-.sys-window {
-  width: 100%;
-  max-width: 24em;
-  overflow: hidden;
-  border-radius: 10px;
-  background: var(--sheet);
-  box-shadow: 0 0 0 1px rgba(20, 28, 77, 0.1), 0 18px 36px -20px rgba(20, 28, 77, 0.65);
-}
-.sys-bar {
-  display: flex;
-  align-items: center;
-  gap: 0.7em;
-  padding: 0.6em 0.85em;
-  background: var(--f-back);
-  color: var(--f-ink);
-  font-size: 0.76em;
-  font-weight: 700;
-}
-.sys-list {
-  display: grid;
-  gap: 0.4em;
-  padding: 0.55em;
-  list-style: none;
-}
-.sys-list li {
-  display: flex;
-  align-items: center;
-  gap: 0.75em;
-  padding: 0.6em 0.7em;
-  border-radius: 6px;
-  background: var(--paper);
-  font-size: 0.8em;
-  font-weight: 600;
-  line-height: 1.25;
-}
-.sys-ico {
-  flex: none;
-  width: 1.8em;
-  height: 1.8em;
-  border-radius: 5px;
-  background: var(--copy-yellow);
-}
-.sys-list li:nth-child(3n + 2) .sys-ico {
-  background: var(--copy-pink);
-}
-.sys-list li:nth-child(3n + 3) .sys-ico {
-  background: color-mix(in srgb, var(--biro) 30%, var(--sheet));
-}
-.stamp {
-  position: absolute;
-  right: 6%;
-  bottom: 7%;
-  padding: 0.3em 0.7em;
-  border: 3px solid var(--flag);
-  border-radius: 5px;
-  color: var(--flag);
-  font-size: 0.8em;
-  font-weight: 800;
-  font-stretch: 112%;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  rotate: -8deg;
-  opacity: 0.86;
 }
 
 /* Browser frame */
@@ -525,11 +516,20 @@
 }
 .browser-view {
   position: relative;
+  display: block;
   flex: 1;
   min-height: 0;
+  overflow: hidden;
+  color: inherit;
+  cursor: zoom-in;
+}
+.browser-view:focus-visible {
+  outline-offset: -3px;
 }
 .browser-view img {
   object-fit: cover;
+  outline: 1px solid oklch(0 0 0 / 0.1);
+  outline-offset: -1px;
 }
 .studio {
   flex: 1;
@@ -586,7 +586,8 @@
   grid-template-rows: auto repeat(8, minmax(0, 1fr));
   gap: 4px 6px;
   padding: 0.6em;
-  border-radius: 8px;
+  border: 1px solid transparent;
+  border-radius: calc(4px + 0.6em);
   background: var(--sheet);
   box-shadow: 0 0 0 1px rgba(20, 28, 77, 0.1), 0 18px 36px -20px rgba(20, 28, 77, 0.6);
 }
@@ -599,10 +600,11 @@
   font-weight: 700;
 }
 .cal-block {
+  border: 1px solid transparent;
   border-radius: 4px;
 }
 .cal-block.is-biro {
-  background: var(--biro);
+  background: var(--f-accent);
 }
 .cal-block.is-pink {
   background: var(--copy-pink);
@@ -612,62 +614,16 @@
   background: var(--copy-yellow);
   box-shadow: inset 0 0 0 1px rgba(20, 28, 77, 0.1);
 }
-.term {
-  position: absolute;
-  inset: 10% 7%;
-  overflow: hidden;
-  border-radius: 9px;
-  background: #10142e;
-  color: #e7eaf7;
-  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
-  font-size: 0.8em;
-  box-shadow: 0 18px 36px -18px rgba(10, 14, 44, 0.8);
-}
-.term-bar {
-  display: flex;
-  align-items: center;
-  gap: 0.9em;
-  padding: 0.55em 0.85em;
-  background: #1b2147;
-  color: #a5acc6;
-}
-.term-body {
-  display: grid;
-  gap: 0.6em;
-  padding: 1em;
-}
-.term-prompt {
-  color: #9cacff;
-}
-.term-dot {
-  display: inline-block;
-  width: 0.6em;
-  height: 0.6em;
-  margin-right: 0.6em;
-  border-radius: 50%;
-  background: #6fdc8c;
-}
-.term-dim {
-  padding-left: 1.2em;
-  color: #8b93b8;
-}
-.term-cursor {
-  display: inline-block;
-  width: 0.6em;
-  height: 1.1em;
-  vertical-align: middle;
-  background: #e7eaf7;
-}
-
 /* Work history */
 .mark {
   position: absolute;
   inset: 0;
   display: grid;
-  place-content: center;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
   justify-items: center;
   gap: 0.9em;
-  color: var(--biro);
+  color: var(--f-accent);
 }
 .mark-letters {
   display: grid;
@@ -683,22 +639,19 @@
   letter-spacing: -0.02em;
   rotate: -6deg;
 }
-.mark-date {
-  padding: 0.3em 0.9em;
-  border-block: 1.5px solid currentColor;
-  color: var(--f-soft);
-  font-size: 0.78em;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+/* A set width: some logo files declare a tiny intrinsic size. */
+.mark-logo {
+  display: block;
+  width: 82%;
+  height: auto;
+  max-height: 34cqh;
+  object-fit: contain;
 }
 
 /* ---------- Static layout (default, reduced motion, no JS) ---------- */
 .cabinet {
   position: relative;
-  max-width: 1240px;
-  margin: 0 auto;
-  padding: clamp(48px, 7vw, 96px) var(--gutter) 0;
+  padding: clamp(48px, 7vw, 96px) var(--page-x) 0;
 }
 .deck {
   display: none;
@@ -746,8 +699,6 @@
 
 /* ---------- Live layout ---------- */
 .cabinet.is-live {
-  max-width: none;
-  margin: 0;
   padding: 0;
   z-index: 0;
 }
@@ -756,20 +707,21 @@
 .cabinet.is-live ~ .contact {
   position: relative;
   z-index: 1;
-  background: var(--paper);
-  min-height: 100svh;
+}
+.cabinet.is-live ~ .contact > .contact-inner {
+  min-height: calc(100svh - var(--contact-tab));
   display: flex;
   flex-direction: column;
   align-items: flex-start;
 }
-.cabinet.is-live ~ .contact > .h2,
-.cabinet.is-live ~ .contact > .footer {
+.cabinet.is-live ~ .contact .h2,
+.cabinet.is-live ~ .contact .footer {
   margin-top: auto;
 }
-.cabinet.is-live ~ .contact > .contact-list {
+.cabinet.is-live ~ .contact .contact-phone {
   margin-bottom: 72px;
 }
-.cabinet.is-live ~ .contact > .footer {
+.cabinet.is-live ~ .contact .footer {
   align-self: stretch;
 }
 .cabinet.is-live .stage {
@@ -783,24 +735,24 @@
   --peek: 14px;
   --tab-font: clamp(0.95rem, 1.1vw, 1.25rem);
   --title-size: clamp(2rem, 3.4vw, 4rem);
-  --intro-size: clamp(1rem, 1.2vw, 1.35rem);
-  --count-size: clamp(0.78rem, 0.8vw, 1rem);
+  --count-size: clamp(0.9rem, 0.9vw, 1.1rem);
   --front-pad: clamp(28px, 3.4vw, 64px);
   position: absolute;
   inset: 0;
-  z-index: calc(var(--i) + 1);
   display: grid;
   grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
   column-gap: clamp(28px, 2.4vw, 48px);
   align-items: center;
-  padding: 0 max(24px, calc((100vw - 1680px) / 2));
+  padding: 0 var(--page-x);
   pointer-events: none;
-  will-change: transform;
 }
-/* Wide and short, like a folder lying on the desk. */
+/* Wide and short, like a folder lying on the desk. Only the card itself
+   takes clicks: the folder's box would sit over the tabs behind it. */
 .cabinet.is-live .folder {
-  top: calc((var(--i) - 2.5) * var(--peek));
   height: min(60svh, 520px);
+}
+.cabinet.is-live .folder-back,
+.cabinet.is-live .folder-front {
   pointer-events: auto;
 }
 .cabinet.is-live .deck {
@@ -809,6 +761,9 @@
   width: calc(100% - 44px);
   aspect-ratio: 1.24;
   max-height: 64svh;
+}
+.cabinet.is-live .file[data-size="tall"] .deck {
+  aspect-ratio: 1.02;
 }
 .cabinet.is-live .file[data-size="mid"] .deck {
   aspect-ratio: 1.42;
@@ -825,7 +780,6 @@
   position: absolute;
   container: card / size;
   transform-origin: 0 0;
-  will-change: transform;
 }
 .cabinet.is-live .card[data-front] {
   pointer-events: auto;
@@ -840,55 +794,96 @@
     --lip: 18px;
     --corner: 10px;
     --peek: 7px;
-    --tab-font: 0.82rem;
+    --tab-font: 0.76rem;
     --title-size: clamp(1.35rem, 6.2vw, 2.2rem);
-    --intro-size: 0.86rem;
-    --count-size: 0.74rem;
+    --count-size: 0.85rem;
     --front-pad: 20px 16px 16px;
   }
+  .file {
+    --tab-in: calc(var(--corner) + 6px);
+  }
   .folder-tab {
-    padding: 0 10px 3px;
+    padding: 0 2px 3px;
     border-radius: 9px 9px 0 0;
   }
   .folder-front {
     gap: 12px;
   }
-  .folder-intro {
-    margin-top: 8px;
-    line-height: 1.4;
+  .folder-index {
+    display: none;
   }
   .cabinet.is-live .stage {
     overflow-y: visible;
   }
+  /* The folder is about as tall as its sheets, so a sheet never looks
+     bigger than the folder it came out of. */
   .cabinet.is-live .file {
+    --docked: clamp(200px, 40svh, 400px);
+    --deck-max: 600px;
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: minmax(0, 1fr) 31svh;
-    row-gap: calc(var(--tab-h) + 14px);
+    grid-template-rows: minmax(0, 1fr) auto;
+    row-gap: calc(var(--tab-h) + 4 * var(--peek) + 14px);
     align-items: stretch;
-    padding: 14px var(--gutter) 0;
+    padding: 14px var(--gutter) max(16px, 2.5svh);
   }
   .cabinet.is-live .file .deck {
     grid-row: 1;
     width: calc(100% - 16px);
     height: 100%;
     aspect-ratio: auto;
-    max-height: 600px;
+    max-height: min(var(--deck-max), var(--docked) * 1.15);
     align-self: end;
   }
-  .cabinet.is-live .file[data-size="mid"] .deck {
-    max-height: 480px;
+  .cabinet.is-live .file[data-size="mid"] {
+    --deck-max: 480px;
   }
-  .cabinet.is-live .file[data-size="small"] .deck {
-    max-height: 400px;
+  .cabinet.is-live .file[data-size="small"] {
+    --deck-max: 400px;
   }
   .cabinet.is-live .folder {
     grid-row: 2;
     align-self: start;
-    top: calc(var(--i) * var(--peek));
-    height: 64svh;
+    height: var(--docked);
   }
 }
-@media (max-width: 560px) {
+/* Short phones: tighter stack and sheets a little taller than the folder,
+   so the sheets keep room for their pictures. */
+@media (max-width: 760px) and (max-height: 720px), (max-aspect-ratio: 4/5) and (max-height: 720px) {
+  .cabinet.is-live .file {
+    --peek: 5px;
+    --docked: clamp(190px, 37svh, 400px);
+    row-gap: calc(var(--tab-h) + 4 * var(--peek) + 8px);
+  }
+  .cabinet.is-live .file .deck {
+    max-height: min(var(--deck-max), var(--docked) * 1.25);
+  }
+}
+/* Sheets that are both narrow and short set their text a little smaller. */
+@container card (max-width: 500px) and (max-height: 340px) {
+  .card-sheet[data-layout] {
+    font-size: clamp(0.8rem, 3.5cqw, 0.9rem);
+  }
+}
+/* Side by side but narrow (small laptops, landscape tablets and phones):
+   sheets narrower than 500px stack their picture over the text, so they
+   are made taller to keep room for the picture. */
+@media (min-width: 761px) and (max-width: 1260px) and (min-aspect-ratio: 81/100) {
+  .cabinet.is-live .deck {
+    aspect-ratio: 1.05;
+    max-height: 78svh;
+  }
+  .cabinet.is-live .file[data-size="tall"] .deck {
+    aspect-ratio: 0.9;
+  }
+  .cabinet.is-live .file[data-size="mid"] .deck {
+    aspect-ratio: 1;
+  }
+  .cabinet.is-live .file[data-size="small"] .deck {
+    aspect-ratio: 1.3;
+  }
+}
+/* Short tab names wherever a fifth of the folder is too narrow. */
+@media (max-width: 1500px) {
   .tab-full {
     display: none;
   }
@@ -896,9 +891,346 @@
     display: inline;
   }
 }
-@media (max-width: 760px) and (max-height: 720px) {
-  .cabinet.is-live .folder-intro {
-    display: none;
+/* ---------- The desk ----------
+   A shop's six paper folders beside a computer that holds the same five
+   things. Static, it is a picture with a drawn pile. Live, the drawn pile is
+   hidden and the real folders take its place, so they can be filed. */
+.desk {
+  padding-bottom: clamp(56px, 8vw, 104px);
+}
+.desk-title {
+  font-stretch: 125%;
+  font-weight: 780;
+  letter-spacing: -0.02em;
+  line-height: 0.98;
+  font-size: clamp(1.75rem, 3vw, 2.75rem);
+  max-width: 19ch;
+  text-wrap: balance;
+}
+.desk-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px 32px;
+}
+.desk-switch {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--ink);
+  font-weight: 650;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+  -webkit-tap-highlight-color: transparent;
+  pointer-events: auto;
+}
+.cabinet:not(.is-live) .desk-switch {
+  display: none;
+}
+.desk-scene {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: clamp(28px, 4vw, 64px);
+  align-items: center;
+  margin-top: clamp(24px, 4vw, 48px);
+}
+.desk-pile {
+  position: relative;
+  min-height: 0;
+}
+
+/* Drawn pile (static page only). */
+.pile-static {
+  container-type: inline-size;
+  position: relative;
+  aspect-ratio: 1.05;
+}
+.pile-folder {
+  position: absolute;
+  z-index: calc(10 - var(--k));
+  left: calc(14% + sin(var(--k) * 2.3) * 7%);
+  bottom: calc(var(--k) * 13%);
+  width: 72%;
+  aspect-ratio: 1.45;
+  padding: 9cqw 5cqw 0;
+  border-radius: 2cqw;
+  background: var(--f-front);
+  box-shadow: 0 -6px 14px -10px rgba(20, 28, 77, 0.45), 0 18px 30px -24px rgba(20, 28, 77, 0.6);
+  rotate: calc(sin(var(--k) * 1.7 + 1) * 5deg);
+}
+.pile-folder::before {
+  content: "";
+  position: absolute;
+  bottom: calc(100% - 1px);
+  left: calc(8% + var(--k) * 16%);
+  width: 22%;
+  height: 4.5cqw;
+  border-radius: 1.6cqw 1.6cqw 0 0;
+  background: var(--f-back);
+}
+.pile-folder span {
+  position: absolute;
+  top: 2.4cqw;
+  left: 5cqw;
+  color: #22306e;
+  font-family: var(--font-hand), cursive;
+  font-size: 6.4cqw;
+  font-weight: 700;
+  line-height: 1;
+  rotate: -3deg;
+}
+
+/* Loose slips lying on top of the pile. */
+.slip {
+  position: absolute;
+  z-index: 100;
+  color: #22306e;
+  font-family: var(--font-hand), cursive;
+  font-weight: 700;
+  line-height: 1.15;
+  box-shadow: 0 2px 0 rgba(20, 28, 77, 0.05), 0 16px 26px -16px rgba(20, 28, 77, 0.55);
+}
+.slip-receipt {
+  left: 2%;
+  top: 4%;
+  width: min(34%, 190px);
+  display: grid;
+  gap: 0.15em;
+  padding: 0.7em 0.8em 1.1em;
+  background: #fffdf5;
+  font-size: clamp(0.95rem, 1.35vw, 1.3rem);
+  rotate: -11deg;
+  /* Torn bottom edge. */
+  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 14px 100%;
+}
+.slip-receipt span:nth-child(2) {
+  justify-self: end;
+}
+.slip-receipt span:last-child {
+  color: var(--flag);
+  rotate: -4deg;
+}
+.slip-note {
+  right: 3%;
+  top: 30%;
+  width: min(30%, 170px);
+  aspect-ratio: 1;
+  padding: 0.7em;
+  background: var(--copy-yellow);
+  font-size: clamp(1rem, 1.45vw, 1.4rem);
+  rotate: 7deg;
+}
+
+/* Static, the slips never fall, so they lie clear of the labels. */
+.cabinet:not(.is-live) .slip-receipt {
+  top: auto;
+  bottom: 6%;
+  left: 0;
+}
+.cabinet:not(.is-live) .slip-note {
+  top: auto;
+  bottom: 14%;
+  right: 0;
+}
+
+/* The computer. Sized in --u, one design pixel of a 640-wide screen. */
+.pc {
+  container-type: inline-size;
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 640px;
+  justify-self: center;
+}
+.pc-screen {
+  --u: calc(100cqw / 640);
+  display: grid;
+  grid-template-columns: calc(168 * var(--u)) minmax(0, 1fr);
+  aspect-ratio: 16 / 10.4;
+  overflow: hidden;
+  border: calc(14 * var(--u)) solid #10142e;
+  border-radius: calc(18 * var(--u));
+  background: var(--paper);
+  box-shadow: 0 34px 60px -34px rgba(20, 28, 77, 0.75);
+  font-size: max(10px, calc(14 * var(--u)));
+  line-height: 1.3;
+}
+.pc-nav {
+  display: grid;
+  align-content: start;
+  gap: calc(4 * var(--u));
+  padding: calc(18 * var(--u)) calc(10 * var(--u));
+  background: var(--sheet);
+  border-right: 1px solid var(--rule);
+  list-style: none;
+  font-size: max(10px, calc(15 * var(--u)));
+  font-weight: 650;
+}
+/* Each record in its folder's colour. --lit runs 0 to 1 as the folder's
+   label is struck out on the desk; without the motion it is 1. */
+.pc-nav li {
+  display: flex;
+  align-items: center;
+  gap: calc(8 * var(--u));
+  padding: calc(8 * var(--u)) calc(12 * var(--u));
+  border-radius: calc(8 * var(--u));
+  background: color-mix(in srgb, var(--f-front) calc(var(--lit, 1) * 100%), transparent);
+  color: color-mix(in srgb, var(--ink) calc(var(--lit, 1) * 100%), color-mix(in srgb, var(--graphite) 55%, transparent));
+}
+.pc-nav li::before {
+  content: "";
+  flex: none;
+  width: calc(8 * var(--u));
+  height: calc(8 * var(--u));
+  border-radius: 50%;
+  background: var(--f-accent);
+  scale: var(--lit, 1);
+}
+.pc-sales,
+.pc-row {
+  opacity: calc(0.35 + 0.65 * var(--lit, 1));
+  translate: 0 calc((1 - var(--lit, 1)) * 8 * var(--u));
+}
+.pc-sales {
+  display: flex;
+  flex-direction: column;
+  gap: calc(10 * var(--u));
+}
+.pc-main {
+  display: flex;
+  flex-direction: column;
+  gap: calc(10 * var(--u));
+  min-width: 0;
+  padding: calc(22 * var(--u)) calc(24 * var(--u));
+}
+.pc-small {
+  color: var(--graphite);
+  font-size: max(10px, calc(13 * var(--u)));
+}
+.pc-big {
+  margin-top: calc(-6 * var(--u));
+  font-size: calc(40 * var(--u));
+  font-weight: 800;
+  font-stretch: 112%;
+  line-height: 1.1;
+}
+.pc-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: calc(8 * var(--u));
+  height: calc(84 * var(--u));
+  margin-bottom: calc(4 * var(--u));
+}
+.pc-bars span {
+  flex: 1;
+  height: calc(var(--h) * 1%);
+  border-radius: calc(4 * var(--u)) calc(4 * var(--u)) 0 0;
+  background: var(--f-back);
+}
+.pc-bars span:last-child {
+  background: var(--f-accent);
+}
+.pc-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: calc(10 * var(--u));
+  padding: calc(10 * var(--u)) calc(14 * var(--u));
+  border-radius: calc(8 * var(--u));
+  background: var(--sheet);
+  box-shadow: inset calc(4 * var(--u)) 0 0 var(--f-back), 0 1px 0 rgba(20, 28, 77, 0.06), 0 6px 14px -10px rgba(20, 28, 77, 0.35);
+  font-weight: 650;
+}
+.pc-chip {
+  padding: calc(3 * var(--u)) calc(10 * var(--u));
+  border-radius: 99px;
+  background: var(--f-front);
+  color: var(--f-accent);
+  font-size: max(9.5px, calc(12 * var(--u)));
+  font-weight: 700;
+}
+.pc-stand {
+  width: 18%;
+  height: 8cqw;
+  margin: 0 auto;
+  background: linear-gradient(#c3cadb, #aab3c9);
+  clip-path: polygon(12% 0, 88% 0, 100% 100%, 0 100%);
+}
+.pc::after {
+  content: "";
+  display: block;
+  width: 38%;
+  height: 1.6cqw;
+  margin: 0 auto;
+  border-radius: 1cqw 1cqw 0.4cqw 0.4cqw;
+  background: #aab3c9;
+  box-shadow: 0 10px 18px -10px rgba(20, 28, 77, 0.6);
+}
+
+@media (max-width: 760px) {
+  .desk-scene {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .desk-scene .pc {
+    order: -1;
+  }
+}
+
+/* Live: the desk fills the stage behind the folders. Nothing here may
+   become a stacking context, so the slips can lie on top of the folders. */
+.cabinet.is-live .desk {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  padding: clamp(28px, 7svh, 72px) var(--page-x) clamp(20px, 5svh, 56px);
+  pointer-events: none;
+}
+.cabinet.is-live .desk-scene {
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  column-gap: clamp(28px, 2.4vw, 48px);
+  align-items: stretch;
+  margin-top: clamp(16px, 3svh, 32px);
+  min-height: 0;
+}
+.cabinet.is-live .pc {
+  align-self: center;
+  max-width: min(640px, 92%);
+}
+.cabinet.is-live .pile-static {
+  visibility: hidden;
+}
+@media (max-width: 760px), (max-aspect-ratio: 4/5) {
+  .cabinet.is-live .desk {
+    padding: max(20px, 4svh) var(--gutter) max(16px, 2.5svh);
+  }
+  .cabinet.is-live .desk-title {
+    font-size: clamp(1.7rem, 7.6vw, 2.6rem);
+  }
+  .cabinet.is-live .desk-scene {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    row-gap: max(16px, 2.5svh);
+  }
+  /* Capped by height too, so on portrait tablets the heap keeps room. */
+  .cabinet.is-live .pc {
+    order: -1;
+    width: 86%;
+    max-width: min(640px, 44svh);
+    justify-self: center;
+  }
+  .slip-receipt {
+    top: auto;
+    bottom: 3%;
+    left: auto;
+    right: 2%;
+    font-size: 0.9rem;
+  }
+  .slip-note {
+    top: 6%;
+    font-size: 0.95rem;
   }
 }
 

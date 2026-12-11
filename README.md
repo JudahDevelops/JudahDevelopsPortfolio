@@ -1,8 +1,8 @@
 # Judah Oka — portfolio
 
-Portfolio for Judah Oka, Chief AI Officer for Nigerian businesses. Live at https://judah-develops-portfolio.vercel.app (Vercel deploys from `main`).
+Portfolio for Judah Oka, software developer building systems and AI automations for businesses in Abuja. Live at https://judah-develops-portfolio.vercel.app (Vercel deploys from `main`).
 
-Next.js 16 (App Router), plain CSS, Archivo via `next/font/google`. The page is a server component with no client JavaScript; the hero animation is CSS-only.
+Next.js 16 (App Router), plain CSS, no animation library. The sections are a scroll-driven filing cabinet (`components/CabinetMotion.tsx`); `?static` or reduced motion shows the same content as a plain page.
 
 ## Run
 
@@ -16,6 +16,8 @@ npm run lint
 ## Where things are
 
 - `lib/content.ts` — all copy and project data. Edit content here.
-- `app/page.tsx` — the page, including the hero `Slips` figure.
-- `app/globals.css` — design tokens (light and dark) and every section's layout.
+- `app/page.tsx` — header, hero, cabinet, contact.
+- `components/` — the cabinet (`Cabinet`, `CabinetMotion`, `CardVisuals`), hero picture, floating Email button, screenshot viewer.
+- `app/globals.css`, `app/cabinet.css` — tokens and layout.
+- `app/opengraph-image.tsx`, `app/icon.svg`, `app/sitemap.ts`, `app/robots.ts` — share card, favicon, SEO.
 - `CLAUDE.md` — design concept, content rules and project map.

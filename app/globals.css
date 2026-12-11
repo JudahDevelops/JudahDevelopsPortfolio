@@ -1,10 +1,14 @@
 @import "tailwindcss/preflight.css" layer(base);
 
 /* Palette: the carbon-copy forms Nigerian businesses still run on.
-   Bond paper, ballpoint ink, and the pink/yellow duplicate sheets. */
+   Bond paper, ballpoint ink, and the pink/yellow duplicate sheets. The
+   accents are the folder colours (data-tone, in cabinet.css); biro blue is
+   only ever pen on paper. */
 :root {
   --paper: #f4f6fa;
   --sheet: #ffffff;
+  /* The front folder (hero): warm card, like the inside of a manila folder. */
+  --cover: #fbf8f1;
   --ink: #141c4d;
   --biro: #2541d1;
   --graphite: #565c70;
@@ -13,41 +17,26 @@
   --copy-yellow: #f5e9a3;
   --flag: #b4232c;
   --shadow: 0 1px 0 rgba(20, 28, 77, 0.06), 0 8px 24px -12px rgba(20, 28, 77, 0.25);
+  /* The one call to action, everywhere it appears: deep green, white text 7.5:1. */
+  --cta: #265f34;
 
   --font: var(--font-archivo), system-ui, sans-serif;
+  --mono: var(--font-code), ui-monospace, monospace;
   --measure: 62ch;
   --gutter: clamp(16px, 4vw, 48px);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --paper: #0d1436;
-    --sheet: #172050;
-    --ink: #e9ecf8;
-    --biro: #9cacff;
-    --graphite: #a5acc6;
-    --rule: #2a356c;
-    --copy-pink: #4a2a45;
-    --copy-yellow: #4a4628;
-    --flag: #ff8a8f;
-    --shadow: 0 1px 0 rgba(0, 0, 0, 0.3), 0 10px 28px -12px rgba(0, 0, 0, 0.6);
-  }
-}
-
-:root[data-theme="dark"] {
-  --paper: #0d1436;
-  --sheet: #172050;
-  --ink: #e9ecf8;
-  --biro: #9cacff;
-  --graphite: #a5acc6;
-  --rule: #2a356c;
-  --copy-pink: #4a2a45;
-  --copy-yellow: #4a4628;
-  --flag: #ff8a8f;
+  /* Side margin for every section, the cabinet's stage included, so the
+     page keeps one width: the gutter, or centred at 1680 on wide screens. */
+  --page-x: max(var(--gutter), calc((100vw - 1680px) / 2));
+  --header-h: 88px;
 }
 
 html {
   scroll-behavior: smooth;
+}
+/* With the cabinet playing, jumps are instant: a smooth scroll would run
+   the whole cabinet in fast-forward. */
+html:has(.cabinet.is-live) {
+  scroll-behavior: auto;
 }
 @media (prefers-reduced-motion: reduce) {
   html {
@@ -68,25 +57,31 @@ a {
   color: inherit;
 }
 :focus-visible {
-  outline: 2px solid var(--biro);
+  outline: 2px solid var(--ink);
   outline-offset: 3px;
   border-radius: 2px;
 }
 
 .wrap {
-  max-width: 1180px;
-  margin: 0 auto;
-  padding: 0 var(--gutter);
+  padding-inline: var(--page-x);
+}
+.skip-link {
+  position: absolute;
+  z-index: 100;
+  top: 8px;
+  left: 8px;
+  padding: 10px 16px;
+  border-radius: 8px;
+  background: var(--ink);
+  color: var(--paper);
+  font-weight: 700;
+  translate: 0 -200%;
+}
+.skip-link:focus-visible {
+  translate: none;
 }
 
 /* Type scale: 1.0625 body, then a fourth-based scale for headings. */
-.display {
-  font-stretch: 125%;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  line-height: 0.92;
-  font-size: clamp(3.4rem, 11vw, 8.5rem);
-}
 .h2 {
   font-stretch: 125%;
   font-weight: 750;
@@ -95,526 +90,753 @@ a {
   font-size: clamp(2rem, 5vw, 3.25rem);
   max-width: 20ch;
 }
-.h3 {
-  font-stretch: 112%;
-  font-weight: 700;
-  font-size: 1.3rem;
-  line-height: 1.2;
-}
 .lede {
   font-size: clamp(1.15rem, 1.8vw, 1.35rem);
   line-height: 1.45;
   max-width: 38ch;
 }
-.muted {
-  color: var(--graphite);
-}
 .small {
   font-size: 0.9rem;
 }
-.stack {
-  color: var(--graphite);
-  font-size: 0.875rem;
-  font-stretch: 90%;
-}
 
 /* ---------- Header ---------- */
+/* The top of a cabinet. The hero is the front folder, white, with the name
+   on its tab. Behind it the five section folders' edges are stacked
+   (Method nearest, Contact at the back), each tab standing on its own
+   folder, one --step higher than the one in front, like the stack below. */
 .site-header {
+  --step: 5px;
+  --edges: calc(6 * var(--step));
+  /* The front folder's top corners; the edges reach down behind them. */
+  --fold-r: 18px;
+  height: var(--header-h);
+  position: relative;
+  isolation: isolate;
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  align-items: flex-end;
   gap: 16px;
   padding-top: 20px;
-  padding-bottom: 20px;
 }
+/* The front folder's tab. Overlaps the hero by a pixel so there is no seam. */
 .site-header .name {
+  position: relative;
+  z-index: 12;
+  margin-bottom: -1px;
+  padding: 9px 18px 10px;
+  border-radius: 10px 10px 0 0;
+  background: var(--cover);
   font-weight: 700;
   font-stretch: 112%;
   text-decoration: none;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
 }
 .site-header nav {
   display: flex;
-  gap: clamp(12px, 3vw, 28px);
-  font-size: 0.95rem;
+  align-items: flex-end;
+  gap: 8px;
+  font-size: 0.92rem;
 }
 .site-header nav a {
-  text-decoration: none;
-  color: var(--graphite);
-}
-.site-header nav a:hover {
+  position: relative;
+  z-index: calc(10 - var(--k));
+  /* Overlaps its folder's edge by a pixel so there is no seam. */
+  margin-bottom: calc((var(--k) + 1) * var(--step) - 1px);
+  padding: 8px clamp(10px, 1.4vw, 16px) 7px;
+  border-radius: 9px 9px 0 0;
+  background: var(--f-back);
   color: var(--ink);
+  font-weight: 650;
+  text-decoration: none;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
 }
-@media (max-width: 560px) {
-  .site-header nav a:not(.keep) {
+/* Curved shoulders where the tab meets its folder. */
+.site-header nav a::before,
+.site-header nav a::after,
+.site-header .name::before,
+.site-header .name::after {
+  --c: var(--f-back);
+  --s: 6px;
+  content: "";
+  position: absolute;
+  bottom: 0;
+  width: var(--s);
+  height: var(--s);
+}
+.site-header .name::before,
+.site-header .name::after {
+  --c: var(--cover);
+  --s: 8px;
+  bottom: 1px;
+}
+.site-header nav a::before,
+.site-header .name::before {
+  right: calc(100% - 0.5px);
+  background: radial-gradient(circle at 0 0, transparent calc(var(--s) - 0.5px), var(--c) var(--s));
+}
+.site-header nav a::after,
+.site-header .name::after {
+  left: calc(100% - 0.5px);
+  background: radial-gradient(circle at 100% 0, transparent calc(var(--s) - 0.5px), var(--c) var(--s));
+}
+/* Ink stays (9:1 on every tab colour); hover underlines. */
+@media (hover: hover) {
+  .site-header .name:hover,
+  .site-header nav a:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+  }
+}
+/* Full width like the front folder. Not a stacking context, so each edge
+   sits between the tabs in depth. */
+.nav-edges {
+  position: absolute;
+  inset: auto 0 calc(-1 * var(--fold-r));
+  height: calc(var(--edges) + var(--fold-r));
+}
+.nav-edges span {
+  position: absolute;
+  inset: auto 0 0;
+  height: calc((var(--k) + 1) * var(--step) + var(--fold-r));
+  z-index: calc(10 - var(--k));
+  border-radius: 16px 16px 0 0;
+  background: var(--f-back);
+}
+/* The front folder's shadow on the folders behind it. */
+.nav-edges::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 var(--fold-r);
+  z-index: 11;
+  height: 7px;
+  background: linear-gradient(to top, rgba(20, 28, 77, 0.16), transparent);
+}
+.nav-short {
+  display: none;
+}
+/* Phones: Home and the five section tabs in one row (Contact is left to
+   the floating Email button), short names. Home is the front folder's tab,
+   so it is the biggest; the five behind overlap like stacked folder tabs.
+   The header has a set height so the hero can fill the rest of the screen. */
+@media (max-width: 760px) {
+  :root {
+    --header-h: 72px;
+  }
+  .site-header {
+    --step: 3px;
+    --edges: calc(5 * var(--step));
+    gap: 4px;
+    padding-inline: 8px;
+    font-size: clamp(11px, 3.1vw, 12.5px);
+    line-height: 1.25;
+  }
+  .site-header .name {
+    padding: 12px 11px 11px;
+    border-radius: 10px 10px 0 0;
+    font-size: 14px;
+    font-stretch: 100%;
+    font-weight: 750;
+  }
+  .site-header nav {
+    flex: 1;
+    justify-content: flex-end;
+    gap: 0;
+    font-size: inherit;
+  }
+  .site-header nav a {
+    margin-left: -6px;
+    padding: 11px 6px 10px 11px;
+    border-radius: 8px 8px 0 0;
+    box-shadow: -2px 0 3px -2px rgba(20, 28, 77, 0.25);
+  }
+  .site-header nav a:first-child {
+    margin-left: 0;
+  }
+  .site-header .nav-wide,
+  .nav-edges [data-tone="sage"] {
     display: none;
+  }
+  .site-header nav a::before,
+  .site-header nav a::after {
+    --s: 4px;
+  }
+  .site-header .name::before,
+  .site-header .name::after {
+    --s: 6px;
+  }
+  .nav-full {
+    display: none;
+  }
+  .nav-short {
+    display: inline;
   }
 }
 
 /* ---------- Hero ---------- */
+/* The front folder: drawn over the header so its corners hide the edges.
+   Warm card with a faint dot grid, fading into the page at the bottom. One
+   message and one picture: the words (name, headline, lede, buttons) and,
+   beside them on wide screens, a customer's question answered by code
+   (HeroObjects). It fills the first screen. */
 .hero {
+  position: relative;
+  z-index: 1;
   display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-  gap: clamp(32px, 5vw, 72px);
-  align-items: end;
-  padding-top: clamp(24px, 6vw, 72px);
-  padding-bottom: clamp(56px, 9vw, 120px);
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  align-items: center;
+  column-gap: clamp(40px, 5vw, 112px);
+  min-height: calc(100svh - var(--header-h));
+  padding-block: clamp(36px, 7svh, 104px);
+  overflow: clip;
+  border-radius: 18px 18px 0 0;
+  background:
+    linear-gradient(to bottom, var(--cover) 0, transparent 90px),
+    linear-gradient(to top, var(--paper) 0, transparent 140px),
+    radial-gradient(circle at 1px 1px, rgba(20, 28, 77, 0.12) 1px, transparent 1.5px) 0 0 / 22px 22px,
+    var(--cover);
 }
-.hero .display {
-  grid-column: 1 / -1;
+.hero-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  max-width: 680px;
 }
-.hero-copy p + p {
-  margin-top: 16px;
+/* The name, on a manila folder of its own: back panel with a tab, a sheet
+   showing above the front panel, and a typed label on the front. Sized in
+   --nf, the name's size. */
+.name-folder {
+  --nf: clamp(26px, 2.9vw, 54px);
+  position: relative;
+  margin-top: calc(var(--nf) * 0.5);
+  padding: calc(var(--nf) * 0.42) calc(var(--nf) * 0.36) 0;
+  border-radius: 0 calc(var(--nf) * 0.28) calc(var(--nf) * 0.28);
+  background: var(--f-back);
+  rotate: -2deg;
+  box-shadow: 0 20px 30px -20px rgba(20, 28, 77, 0.6);
+  animation: drop 300ms 0.2s ease-out both;
+}
+.name-folder::before {
+  content: "";
+  position: absolute;
+  bottom: calc(100% - 1px);
+  left: 0;
+  width: 36%;
+  height: calc(var(--nf) * 0.42);
+  border-radius: calc(var(--nf) * 0.2) calc(var(--nf) * 0.2) 0 0;
+  background: var(--f-back);
+}
+.nf-sheet {
+  position: absolute;
+  top: calc(var(--nf) * 0.14);
+  left: 7%;
+  right: 8%;
+  height: 70%;
+  background:
+    repeating-linear-gradient(to bottom, transparent 0 calc(var(--nf) * 0.26), #dfe4f0 calc(var(--nf) * 0.26) calc(var(--nf) * 0.26 + 1px)) 0 calc(var(--nf) * 0.12) / 100% 100% no-repeat,
+    var(--sheet);
+  rotate: 1.5deg;
+  box-shadow: 0 0 0 1px rgba(20, 28, 77, 0.06);
+}
+.nf-front {
+  position: relative;
+  margin-inline: calc(var(--nf) * -0.36);
+  padding: calc(var(--nf) * 0.42) calc(var(--nf) * 0.62) calc(var(--nf) * 0.5);
+  border-radius: calc(var(--nf) * 0.28);
+  background: var(--f-front);
+  box-shadow: 0 -8px 16px -12px rgba(20, 28, 77, 0.5);
+  /* The thumb notch, as on the cabinet's folders. */
+  mask: radial-gradient(circle calc(var(--nf) * 0.36) at 50% 0, transparent calc(var(--nf) * 0.36 - 1px), #000 calc(var(--nf) * 0.36));
+}
+/* A typed file label, with a coloured band like a real one. */
+.nf-label {
+  display: block;
+  padding: 0.2em 0.55em 0.16em;
+  border-radius: 3px;
+  background: #fffdf6;
+  box-shadow: inset 0 0.12em 0 var(--flag), 0 0 0 1px rgba(20, 28, 77, 0.1), 0 2px 3px -1px rgba(20, 28, 77, 0.25);
+  color: var(--ink);
+  font: 700 var(--nf) / 1.1 var(--mono);
+  letter-spacing: 0.08em;
+  word-spacing: -0.15em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.headline {
+  margin-top: clamp(18px, 3svh, 32px);
+  font-stretch: 112%;
+  font-weight: 800;
+  font-size: clamp(1.75rem, 2.9vw + 0.5rem, min(4.5rem, 6.3svh));
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.headline span {
+  color: var(--graphite);
+}
+.hero-copy .lede {
+  margin-top: 20px;
+  max-width: 36ch;
+  font-size: clamp(1.1rem, 1.4vw, 1.4rem);
+  text-wrap: balance;
 }
 .actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
+  align-items: center;
+  gap: 14px;
   margin-top: 32px;
 }
 .btn {
-  display: inline-block;
-  padding: 12px 20px;
-  border-radius: 6px;
-  font-weight: 650;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 0 22px;
+  border-radius: 12px;
+  font-weight: 600;
   text-decoration: none;
-  border: 1.5px solid var(--ink);
+  border: 1.5px solid color-mix(in srgb, var(--ink) 26%, transparent);
+  background: transparent;
+  color: var(--ink);
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
 }
+/* Email is the one main action: the only solid block on the screen, with
+   a ring in the contact folder's colour. */
 .btn.primary {
-  background: var(--biro);
-  border-color: var(--biro);
+  min-height: 64px;
+  padding: 0 32px 0 26px;
+  border: 0;
+  background: var(--cta);
   color: #fff;
+  font-size: 1.25rem;
+  font-weight: 750;
+  box-shadow:
+    0 0 0 5px color-mix(in srgb, var(--f-back) 75%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.25),
+    0 16px 26px -12px rgba(30, 80, 40, 0.7);
 }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .btn.primary {
-    color: #0d1436;
-  }
+.mail-icon,
+.gh-icon {
+  flex: none;
+  width: 22px;
+  height: 22px;
 }
-.btn:hover {
-  transform: translateY(-1px);
-}
-
-/* The slip stack: four forms of one purchase, fanned like a carbon set.
-   Everything inside .canvas is sized in --u (one design pixel), so slips, pen
-   line and note scale together and stay aligned at any width. The design is
-   480 wide; on phones it is 400 wide so the text stays readable. */
-.slips {
-  container-type: inline-size;
-  width: 100%;
-  max-width: 480px;
-  justify-self: end;
-  --d: 480;
-  --h: 430;
-}
-.canvas {
-  --u: calc(100cqw / var(--d));
-  position: relative;
-  height: calc(var(--h) * var(--u));
-  overflow-x: clip; /* the pen SVG is 480 design px wide, wider than the canvas on phones */
-}
-.slip {
-  position: absolute;
-  width: 74%;
-  padding: calc(14 * var(--u)) calc(16 * var(--u)) calc(16 * var(--u));
-  background: var(--sheet);
-  border-radius: calc(3 * var(--u));
-  box-shadow: var(--shadow);
-  font-size: calc(14.4 * var(--u));
-  line-height: 1.35;
-  transform: rotate(var(--r));
-  animation: fan 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
-}
-.slip.pink {
-  background: var(--copy-pink);
-}
-.slip.yellow {
-  background: var(--copy-yellow);
-}
-.slip .form {
-  display: flex;
-  justify-content: space-between;
-  font-weight: 700;
-  font-stretch: 112%;
-  margin-bottom: calc(6 * var(--u));
-}
-.slip .serial {
-  font-weight: 500;
-  color: var(--flag);
-  font-variant-numeric: tabular-nums;
-}
-.slip .line {
-  display: flex;
-  justify-content: space-between;
-  gap: calc(12 * var(--u));
-  font-variant-numeric: tabular-nums;
-}
-.slip:nth-child(1) { top: 0; left: 0; --r: -3deg; --from: -60; animation-delay: 0.1s; }
-.slip:nth-child(2) { top: calc(84 * var(--u)); left: 9%; --r: 1.5deg; --from: -144; animation-delay: 0.25s; }
-.slip:nth-child(3) { top: calc(168 * var(--u)); left: 4%; --r: -1deg; --from: -228; animation-delay: 0.4s; }
-.slip:nth-child(4) { top: calc(252 * var(--u)); left: 14%; --r: 2deg; --from: -312; animation-delay: 0.55s; }
-
-@keyframes fan {
-  from {
-    transform: translateY(calc(var(--from) * var(--u))) rotate(0deg);
-    opacity: 0;
-  }
-  to {
-    transform: translateY(0) rotate(var(--r));
-    opacity: 1;
-  }
-}
-
-/* The pen line: a ring round the price, then a tail down to the check the
-   system adds. The SVG is drawn on the 480-wide design grid. */
-.pen {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: calc(480 * var(--u));
-  height: calc(440 * var(--u));
-  pointer-events: none;
-}
-.pen path {
+.mail-icon {
   fill: none;
-  stroke: var(--biro);
-  stroke-width: 2.5;
+  stroke: currentColor;
+  stroke-width: 2.2;
   stroke-linecap: round;
-  stroke-dasharray: 900;
-  stroke-dashoffset: 900;
-  animation: draw 1.4s 1.1s ease-in-out forwards;
+  stroke-linejoin: round;
 }
-@keyframes draw {
-  to {
-    stroke-dashoffset: 0;
+.gh-icon {
+  fill: currentColor;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .btn {
+    transition-property: translate, scale;
+    transition-duration: 150ms;
+    transition-timing-function: ease-out;
   }
-}
-.note {
-  position: absolute;
-  right: 0;
-  top: calc(364 * var(--u));
-  width: 58%;
-  color: var(--biro);
-  font-weight: 600;
-  font-size: calc(15.2 * var(--u));
-  line-height: 1.3;
-  font-style: italic;
-  opacity: 0;
-  animation: appear 0.5s 2.4s forwards;
-}
-@keyframes appear {
-  to {
-    opacity: 1;
+  .btn:active,
+  .cta-float.is-on:active {
+    scale: 0.96;
   }
 }
-.slips figcaption {
-  margin-top: 14px;
-}
-
-@media (max-width: 860px) {
-  .hero {
-    grid-template-columns: 1fr;
-  }
-  .slips {
-    justify-self: start;
-  }
-}
-/* Phones: a 400-wide design, with the pen line shifted to match the price. */
-@media (max-width: 520px) {
-  .slips {
-    --d: 400;
-    --h: 462;
-  }
-  .pen path {
-    transform: translateX(-66px);
-  }
-  .note {
-    width: 68%;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .slip,
-  .pen path,
-  .note {
-    animation: none;
-    opacity: 1;
-    stroke-dashoffset: 0;
-  }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .btn:hover {
-    transform: none;
+    translate: 0 -1px;
   }
 }
-
-/* ---------- Sections ---------- */
-.section {
-  padding-top: clamp(64px, 9vw, 112px);
-  padding-bottom: clamp(16px, 3vw, 32px);
-  scroll-margin-top: 16px;
-}
-.section-head {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 24px 48px;
-  align-items: end;
-  margin-bottom: clamp(32px, 5vw, 56px);
-}
-.section-head p {
-  max-width: var(--measure);
-}
-@media (max-width: 760px) {
-  .section-head {
-    grid-template-columns: 1fr;
-  }
-}
-
-/* Engagements: each one sits on its copy-sheet colour, like a filed form. */
-.engagements {
-  display: grid;
-  gap: 20px;
-}
-.engagement {
-  display: grid;
-  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.3fr) minmax(0, 1fr);
-  gap: 20px 40px;
-  padding: clamp(20px, 3vw, 32px);
-  background: var(--sheet);
-  border-radius: 4px;
-  border-left: 10px solid var(--rule);
-}
-.engagement.pink {
-  border-left-color: var(--copy-pink);
-}
-.engagement.yellow {
-  border-left-color: var(--copy-yellow);
-}
-.engagement.white {
-  border-left-color: var(--biro);
-}
-.engagement .meta p {
-  margin-top: 4px;
-}
-.engagement .status {
-  margin-top: 14px;
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: var(--biro);
-}
-.engagement p.summary {
-  max-width: 52ch;
-}
-.engagement ul {
-  list-style: none;
-  font-size: 0.95rem;
-}
-.engagement li {
-  padding: 7px 0;
-  border-bottom: 1px solid var(--rule);
-}
-.engagement li:last-child {
-  border-bottom: 0;
-}
-@media (max-width: 900px) {
-  .engagement {
-    grid-template-columns: 1fr;
-  }
-}
-
-/* Method: a real sequence, so it is numbered. */
-.method {
-  list-style: none;
-  counter-reset: step;
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 0;
-  border-top: 2px solid var(--ink);
-}
-.method li {
-  counter-increment: step;
-  padding: 18px 18px 22px 0;
-  border-bottom: 1px solid var(--rule);
-}
-.method li::before {
-  content: counter(step);
-  display: block;
-  font-stretch: 125%;
-  font-weight: 800;
-  font-size: 2rem;
-  line-height: 1;
-  color: var(--biro);
-  margin-bottom: 10px;
-  font-variant-numeric: tabular-nums;
-}
-.method strong {
-  display: block;
-  font-weight: 700;
-  margin-bottom: 4px;
-}
-.method span {
-  color: var(--graphite);
-  font-size: 0.92rem;
-  line-height: 1.4;
-  display: block;
-}
-@media (max-width: 960px) {
-  .method {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-@media (max-width: 480px) {
-  .method {
-    grid-template-columns: 1fr;
-  }
-  .method li {
-    display: grid;
-    grid-template-columns: 48px 1fr;
-    padding-right: 0;
-  }
-  .method li::before {
-    grid-row: span 2;
-    font-size: 1.6rem;
-  }
-}
-
-/* Builds: a plain index of working automations. */
-.builds {
-  list-style: none;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 40px 56px;
-}
-.builds li {
-  max-width: 54ch;
-}
-.builds p {
-  margin-top: 8px;
-}
-.builds .stack {
-  margin-top: 10px;
-}
-.links {
-  display: flex;
-  gap: 18px;
-  margin-top: 12px;
-  font-weight: 600;
-  font-size: 0.95rem;
-}
-.links a {
-  color: var(--biro);
-  text-underline-offset: 3px;
-}
-@media (max-width: 760px) {
-  .builds {
-    grid-template-columns: 1fr;
-  }
-}
-
-/* Websites */
-.sites {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 48px 40px;
-}
-.site figure {
-  aspect-ratio: 16 / 10;
-  overflow: hidden;
-  border-radius: 4px;
-  background: var(--sheet);
-  margin-bottom: 16px;
+/* ---------- The hero's picture ----------
+   Two straight cards, sized in em off .objs: the customer's chat, and the
+   code step that answered it, overlapping it from below. */
+.objs {
+  --lift-card: 0 1px 0 rgba(20, 28, 77, 0.06), 0 22px 40px -20px rgba(20, 28, 77, 0.5);
   position: relative;
+  height: 24em;
+  font-size: clamp(13px, 1.15vw, 18px);
 }
-.site figure img {
-  object-fit: cover;
+.obj {
+  position: absolute;
+  width: var(--w, 14em);
 }
-.site-plain {
-  padding-top: 20px;
-  border-top: 2px solid var(--ink);
+.obj-inner {
+  position: relative;
+  rotate: var(--tilt, 0deg);
+  animation: drop 300ms calc(0.3s + var(--n, 0) * 100ms) ease-out both;
 }
-.site p {
-  margin-top: 6px;
-  max-width: 52ch;
+/* Filed under their folder's tab. */
+.card .obj-inner {
+  padding: 0.85em 1em 0.9em;
+  border-radius: 0 0.85em 0.85em 0.85em;
+  background: var(--sheet);
+  box-shadow: inset 0 3px 0 var(--f-back), var(--lift-card);
+  line-height: 1.3;
 }
-.site .stack {
-  margin-top: 8px;
+.obj-tab {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  padding: 0.3em 0.75em 0.2em;
+  border-radius: 0.6em 0.6em 0 0;
+  background: var(--f-back);
+  color: var(--ink);
+  font-size: max(11px, 0.78em);
+  font-weight: 750;
+  line-height: 1.2;
+}
+.ui-msg {
+  width: fit-content;
+  max-width: 92%;
+  padding: 0.45em 0.7em;
+  border-radius: 0.7em;
+}
+.ui-msg.in {
+  background: var(--paper);
+  border-top-left-radius: 0.2em;
+}
+.ui-msg.out {
+  margin: 0.45em 0 0 auto;
+  background: #d8f8cf;
+  border-top-right-radius: 0.2em;
+  animation: pop 0.35s 1.2s both;
+}
+.ui-msg.out span {
+  display: block;
+  margin-top: 0.15em;
+  color: #2f7a43;
+  font-size: max(11px, 0.82em);
+  font-weight: 650;
+  text-align: right;
+}
+.code .obj-inner {
+  padding: 0.9em 1.05em 1em;
+  border-radius: 0 0.85em 0.85em 0.85em;
+  background: var(--ink);
+  color: #e9ecf8;
+  box-shadow: inset 0 3px 0 var(--f-back), var(--lift-card);
+}
+.code pre {
+  font: 500 max(11px, 0.76em) / 1.55 var(--mono);
+  white-space: pre;
+  overflow: hidden;
+}
+.tok-k {
+  color: #9cacff;
+}
+.tok-s {
+  color: #f5e9a3;
+}
+.tok-f {
+  color: #9fe0c9;
+}
+[data-obj="ask-card"]  { --w: 16em; --tilt: -1.5deg; --n: 0; top: 0; left: 0; }
+[data-obj="code-card"] { --w: 21em; --tilt: 1deg; --n: 1; right: 0; bottom: 0; z-index: 1; }
+
+/* Below 1000px: one centred column, the picture under the buttons, taking
+   the room left so the hero still fills the screen. */
+@media (max-width: 999px) {
+  .hero {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: center;
+  }
+  .hero-copy {
+    align-items: center;
+    align-self: center;
+    text-align: center;
+  }
+  .hero-copy .lede {
+    margin-inline: auto;
+  }
+  .actions {
+    justify-content: center;
+  }
+  .objs {
+    flex: none;
+    width: min(100%, 30em);
+    height: 22em;
+    align-self: center;
+    margin-top: clamp(28px, 5svh, 56px);
+    font-size: clamp(12px, 3.5vw, 15px);
+  }
+  [data-obj="code-card"] { --w: min(21em, 92%); }
 }
 @media (max-width: 760px) {
-  .sites {
-    grid-template-columns: 1fr;
+  .hero {
+    padding-block: clamp(16px, 3svh, 28px) clamp(20px, 3.5svh, 32px);
+  }
+  .name-folder {
+    --nf: clamp(20px, 5.6vw, 28px);
+  }
+  .headline {
+    margin-top: clamp(14px, 2.4svh, 22px);
+    font-size: clamp(1.6rem, 7vw, 2.2rem);
+  }
+  .hero-copy .lede {
+    margin-top: 14px;
+    font-size: 1.05rem;
+  }
+  .actions {
+    gap: 12px;
+    margin-top: 22px;
+  }
+  .btn.primary {
+    min-height: 58px;
+    padding: 0 24px 0 20px;
+    font-size: 1.15rem;
+  }
+  .btn:not(.primary) {
+    min-height: 58px;
+    padding: 0 18px;
+  }
+  .hero {
+    justify-content: flex-start;
+  }
+  .objs {
+    flex: 1 0 auto;
+    height: auto;
+    min-height: 17em;
+    margin-top: clamp(22px, 4svh, 32px);
+    font-size: clamp(11px, min(3.5vw, 1.6svh), 15px);
+  }
+  [data-obj="code-card"] { --w: 100%; }
+}
+/* Short phones: a smaller name and headline leave the picture room. */
+@media (max-width: 760px) and (max-height: 780px) {
+  .name-folder {
+    --nf: 18px;
+  }
+  .headline {
+    font-size: 1.5rem;
+  }
+}
+@media (max-width: 380px) {
+  .actions {
+    gap: 8px;
+  }
+  .btn.primary {
+    padding: 0 18px 0 16px;
+    font-size: 1.05rem;
+  }
+  .btn:not(.primary) {
+    padding-inline: 14px;
+  }
+}
+/* Phones on their side: no height for the picture. */
+@media (max-height: 500px) {
+  .objs {
+    display: none;
   }
 }
 
-.tools {
-  list-style: none;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 32px 40px;
+@keyframes drop {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+    filter: blur(4px);
+  }
 }
-.tools p {
-  margin-top: 6px;
+@keyframes pop {
+  from {
+    opacity: 0;
+    scale: 0.9;
+  }
 }
-@media (max-width: 860px) {
-  .tools {
-    grid-template-columns: 1fr;
+@media (prefers-reduced-motion: reduce) {
+  .name-folder,
+  .obj-inner,
+  .ui-msg.out {
+    animation: none;
   }
 }
 
-/* Experience */
-.experience {
-  list-style: none;
-  border-top: 2px solid var(--ink);
-}
-.experience li {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, 0.8fr);
-  gap: 6px 32px;
-  padding: 18px 0;
-  border-bottom: 1px solid var(--rule);
-}
-.experience .when {
-  color: var(--graphite);
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-}
-@media (max-width: 700px) {
-  .experience li {
-    grid-template-columns: 1fr;
-  }
-  .experience .when {
-    text-align: left;
-  }
-}
-
-/* Contact */
+/* Contact: the last folder, sage, with its tab standing on its top edge. */
 .contact {
-  padding-top: clamp(80px, 12vw, 160px);
+  --contact-tab: 40px;
+  position: relative;
+  margin-top: clamp(56px, 8vw, 96px);
+  padding-top: var(--contact-tab);
+}
+.contact-inner {
+  position: relative;
+  padding-top: clamp(64px, 10vw, 140px);
   padding-bottom: 48px;
+}
+.contact::before {
+  content: "";
+  position: absolute;
+  inset: var(--contact-tab) 0 0;
+  border-radius: 18px 18px 0 0;
+  background: var(--f-front);
+  box-shadow: 0 -12px 22px -16px rgba(20, 28, 77, 0.5);
+}
+.contact-tab {
+  position: absolute;
+  top: calc(-1 * var(--contact-tab));
+  left: var(--page-x);
+  height: var(--contact-tab);
+  display: flex;
+  align-items: center;
+  padding: 0 22px 2px;
+  border-radius: 12px 12px 0 0;
+  background: var(--f-front);
+  font-weight: 720;
+  font-stretch: 112%;
+}
+.contact-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 36px;
 }
 .contact .email {
   display: inline-block;
-  margin-top: 24px;
-  font-stretch: 125%;
+  margin-top: 32px;
+  font-stretch: 112%;
   font-weight: 800;
-  font-size: clamp(1.2rem, 5.2vw, 3.5rem);
-  letter-spacing: -0.02em;
-  line-height: 1;
-  color: var(--biro);
-  text-decoration-thickness: 3px;
-  text-underline-offset: 8px;
+  font-size: clamp(1.05rem, 3.4vw, 2.6rem);
+  letter-spacing: -0.01em;
+  line-height: 1.1;
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--f-accent);
+  text-decoration-thickness: 4px;
+  text-underline-offset: 10px;
   overflow-wrap: anywhere;
 }
-.contact-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px 40px;
-  margin-top: 40px;
+.contact-phone {
+  margin-top: 16px;
+  color: var(--f-soft);
+  font-weight: 600;
 }
-.contact-list a {
-  text-underline-offset: 3px;
+@media (max-width: 760px) {
+  .contact-actions .btn {
+    flex: 1 1 auto;
+  }
+  .contact-actions .btn.primary {
+    flex-basis: 100%;
+  }
+}
+
+/* The Email button, once the hero's has scrolled away (FloatingEmail). */
+.cta-float {
+  position: fixed;
+  z-index: 50;
+  top: 14px;
+  right: var(--page-x);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 20px 0 16px;
+  border-radius: 12px;
+  background: var(--cta);
+  color: #fff;
+  font-weight: 750;
+  text-decoration: none;
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.7), 0 12px 22px -10px rgba(20, 28, 77, 0.55);
+  opacity: 0;
+  translate: 0 -8px;
+  pointer-events: none;
+  -webkit-tap-highlight-color: transparent;
+  transition-property: opacity, translate, scale;
+  transition-duration: 200ms, 200ms, 150ms;
+  transition-timing-function: ease-out;
+}
+.cta-float.is-on {
+  opacity: 1;
+  translate: 0 0;
+  pointer-events: auto;
+}
+@media (max-width: 760px) {
+  .cta-float {
+    top: auto;
+    right: 14px;
+    bottom: max(14px, env(safe-area-inset-bottom));
+    min-height: 52px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cta-float {
+    translate: none;
+  }
 }
 .footer {
   margin-top: 96px;
   padding-top: 20px;
-  border-top: 1px solid var(--rule);
+  border-top: 1px solid color-mix(in srgb, var(--f-soft) 30%, transparent);
+  color: var(--f-soft);
   display: flex;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 8px;
+}
+
+/* A card's full screenshot, over the page (ShotViewer). */
+.shot-viewer {
+  max-width: min(1600px, calc(100vw - 2 * var(--gutter)));
+  max-height: calc(100svh - 2 * var(--gutter));
+  margin: auto;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: var(--sheet);
+  box-shadow: 0 30px 80px -20px rgba(10, 14, 44, 0.6);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.shot-viewer::backdrop {
+  background: rgba(10, 14, 44, 0.72);
+}
+.shot-viewer img {
+  display: block;
+  width: 100%;
+  height: auto;
+  outline: 1px solid oklch(0 0 0 / 0.1);
+  outline-offset: -1px;
+}
+.shot-viewer form {
+  position: sticky;
+  top: 0;
+  height: 0;
+  display: flex;
+  justify-content: flex-end;
+}
+.shot-close {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: 10px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ink);
+  color: #fff;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.shot-close svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.25;
+  stroke-linecap: round;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .shot-close {
+    transition-property: scale;
+    transition-duration: 150ms;
+    transition-timing-function: ease-out;
+  }
+  .shot-close:active {
+    scale: 0.96;
+  }
 }
