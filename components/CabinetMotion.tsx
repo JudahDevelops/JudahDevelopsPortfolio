@@ -9,12 +9,14 @@ import { useEffect } from "react";
   1. The desk: the six real folders sit as a heap beside a computer. The
      loose slips fall off, the biro labels are struck out, and the folders
      are picked up one by one and filed into a stack, back first.
-  2. Per folder: all of its cards slide out of the folder together into a
-     deck, each step of scroll sends the front card round to the back, and
-     the deck goes back in.
+  2. Per folder, which fills the screen: its cards rise out of the top and
+     come down over the lip to lie on the folder's front as a deck, each
+     step of scroll sends the front card round to the back, and the deck
+     goes back in the way it came.
   3. Between folders: the front folder drops away and comes back up behind
      the stack while the others move forward. Every tab stays in view.
-  Off under prefers-reduced-motion, where the static layout stays.
+  Off under prefers-reduced-motion and on screens under 480px tall, where
+  the static layout stays.
 
   Motion language: paper. On-screen moves ease in and out, exits accelerate,
   landings decelerate with a small settle. Lengths are in stage heights:
@@ -53,6 +55,10 @@ type File = {
   // its biro label, tab and top edge relative to that centre.
   pile: Pose;
   heap: { w: number; h: number; ox: number; oy: number; label: Rect; tab: Rect; edge: number };
+  // On phones the folder is tall and narrow, so on the desk its lower part
+  // is cropped to a folder's proportions: how much, and from where.
+  crop: number;
+  bottom: number;
   // How far to drop to be clear of the stage.
   drop: number;
   // Its records on the desk's computer, and its colour as RGB.
@@ -82,15 +88,15 @@ const TITLE_EXIT = [FLY_START - 0.15, 0.25]; // the heading goes quickly, before
 const TINT = 0.2;
 
 // The cabinet.
-const OUT = 0.3; // for a folder's cards to come out
-const RETURN = 0.3; // and to go back in
-const SINGLE = 0.6; // a folder with one sheet comes out and goes back quicker
+const OUT = 0.42; // for a folder's cards to come out
+const RETURN = 0.34; // and to go back in
+const SINGLE = 0.8; // a folder with one sheet comes out and goes back quicker
 const ENTER = 0.4; // front folder to the back
 const EARLY = 0.3; // the next folder's cards start out before it has settled in front
 const RETURN_LAST = 0.4;
 const TRANSIT = 0.55; // share of each shuffle step spent moving; the rest holds
 const TAIL = 0.15; // hold on the last card, as a share of a step
-const LIFT = 0.45; // for the stack to rise fully into view at the end (stacked layout)
+const RISE = 0.4; // share of a sheet's way out spent rising behind the front panel
 
 // The heap: per depth (0 = top of the heap, the first folder), sideways
 // offset as a share of the pile's width, and a turn in degrees.
@@ -139,6 +145,8 @@ export default function CabinetMotion({ steps }: { steps: number[] }) {
 
     const reduce = matchMedia("(prefers-reduced-motion: reduce)");
     const narrow = matchMedia("(max-width: 760px), (max-aspect-ratio: 4/5)");
+    // Phones on their side: a sheet cannot fit, so they get the plain layout.
+    const short = matchMedia("(max-height: 480px)");
     const params = new URLSearchParams(location.search);
     const verify = params.has("sc-verify");
     // ?static: the plain layout, every sheet on one page, as under reduced motion.
@@ -151,11 +159,6 @@ export default function CabinetMotion({ steps }: { steps: number[] }) {
     // When the last folder has been filed, in stage heights after the hold.
     let deskEnd = 0;
     let deskMark: HTMLElement | undefined;
-    // Stacked layout: if the docked folders hang below the stage, the stack
-    // rises by that much before the stage lets go, so nothing is cut off.
-    let lift = 0;
-    let liftStart = Infinity;
-    let liftEnd = Infinity;
     let raf = 0;
     let live = false;
     let paper = [244, 246, 250];
@@ -190,6 +193,8 @@ export default function CabinetMotion({ steps }: { steps: number[] }) {
           tilt: cards.map((_, k) => (((k * 37) % 7) - 3) * 0.28),
           pile: { x: 0, y: 0, s: 1, r: 0 },
           heap: { w: 1, h: 1, ox: 0, oy: 0, label: { l: 0, t: 0, r: 0, b: 0 }, tab: { l: 0, t: 0, r: 0, b: 0 }, edge: 0 },
+          crop: 0,
+          bottom: 0,
           drop: 0,
           lit: [...desk.querySelectorAll<HTMLElement>(`[data-lit="${section.id}"]`)],
           tint: [244, 246, 250],
@@ -279,35 +284,34 @@ export default function CabinetMotion({ steps }: { steps: number[] }) {
           c.style.height = `${f.H}px`;
         }
 
-        // Sheets sit inside the folder with their top edges showing above
-        // the front panel, staggered like real paper, scaled to fit inside
-        // it. Phones also clip anything that would show below the folder.
-        const inset = small ? 12 : 16;
+        // Sheets stand inside the folder with their top edges showing above
+        // the front panel, staggered like real paper, straight below where
+        // they will come out.
         const lip = front.t - backTop;
-        const fitW = (front.r - front.l - inset * 2) / f.W;
-        const s = Math.min(1, fitW, (front.b - front.t - 6) / f.H);
+        const s = Math.min(1, (front.b - front.t - 6) / f.H);
         f.inFolder = f.cards.map((_, k) => {
           const show = Math.min(Math.max(6, lip), 8 + ((k * 5) % 6) * 3);
           return {
-            x: front.l + inset + ((k * 3) % 5) * 1.5 - f.x0,
+            x: ((f.W * (1 - s)) / 2) + ((k * 3) % 5) * 1.5,
             y: front.t - show - f.y0,
             s,
             r: f.tilt[k] * 0.6,
           };
         });
-        // On the desk the same sheets are stuffed in anyhow, sticking out of
-        // the folder's open side rather than over the labels behind it.
+        // On the desk the same sheets are stuffed in anyhow.
         const fh = front.b - front.t;
         f.mess = f.inFolder.map((p, k) => ({
-          x: p.x + (0.05 + 0.045 * ((k * 2) % 3)) * (front.r - front.l),
-          y: p.y + (((k * 3) % 4) - 1) * 0.02 * fh,
+          x: p.x + (0.02 - 0.05 * ((k * 2) % 3)) * f.W,
+          y: p.y + (((k * 3) % 4) - 1.6) * 0.022 * fh,
           s: p.s,
-          r: p.r + (((k * 5) % 5) - 2) * 1.8,
+          r: p.r + (((k * 5) % 5) - 2) * 1.3,
         }));
 
         // What the heap is laid out from, relative to the folder's centre.
         const fw = folder.r - folder.l;
-        const fhAll = folder.b - folder.t;
+        const fhAll = Math.min(folder.b - folder.t, fw / 1.4);
+        f.crop = folder.b - folder.t - fhAll;
+        f.bottom = stageH - folder.b;
         const ox = folder.l + fw / 2;
         const oy = folder.t + fhAll / 2;
         const local = (r: Rect): Rect => ({ l: r.l - ox, t: r.t - oy, r: r.r - ox, b: r.b - oy });
@@ -350,11 +354,7 @@ export default function CabinetMotion({ steps }: { steps: number[] }) {
       const last = files[n() - 1];
       last.returnStart = y;
       last.returnEnd = y + RETURN_LAST * stageH;
-      const hang = last.folder.b - stageH;
-      lift = small && hang > 0 ? hang + 32 : 0;
-      liftStart = last.returnEnd;
-      liftEnd = liftStart + (lift ? LIFT * stageH : 0);
-      y = liftEnd + 0.15 * stageH;
+      y = last.returnEnd + 0.1 * stageH;
       const height = `${Math.round(y - top + stageH)}px`;
       if (cabinet.style.height !== height) cabinet.style.height = height;
 
@@ -400,32 +400,41 @@ export default function CabinetMotion({ steps }: { steps: number[] }) {
       });
     };
 
-    const between = (a: Pose, b: Pose, t: number, rise: number, spin: number): Pose => {
-      const k = Math.sin(Math.PI * t);
-      return {
-        x: lerp(a.x, b.x, t),
-        y: lerp(a.y, b.y, t) - rise * k,
-        s: lerp(a.s, b.s, t),
-        r: lerp(a.r, b.r, t) + spin * k,
-      };
-    };
+    const mixPose = (a: Pose, b: Pose, t: number): Pose => ({
+      x: lerp(a.x, b.x, t),
+      y: lerp(a.y, b.y, t),
+      s: lerp(a.s, b.s, t),
+      r: lerp(a.r, b.r, t),
+    });
 
-    const overlapsFront = (f: File, p: Pose) => {
-      const l = f.x0 + p.x;
-      const t = f.y0 + p.y;
-      return l < f.front.r - 1 && l + f.W * p.s > f.front.l && t < f.front.b && t + f.H * p.s > f.front.t + 1;
-    };
-
-    const place = (f: File, c: HTMLElement, p: Pose, z: number, front: boolean) => {
+    // cut: how much of the sheet's bottom is still behind the front panel,
+    // in px on screen. Negative insets keep the shadow on the other sides.
+    const place = (f: File, c: HTMLElement, p: Pose, z: number, front: boolean, cut = 0) => {
       c.style.transform = transformOf(p);
       c.style.zIndex = String(z);
       c.toggleAttribute("data-front", front);
-      // Stacked layout: a sheet taller than the folder is cut off at its
-      // bottom edge, as if still inside it.
-      if (narrow.matches) {
-        const below = f.y0 + p.y + f.H * p.s - f.front.b;
-        c.style.clipPath = below > 0 ? `inset(0 0 ${(below / p.s).toFixed(1)}px 0)` : "";
+      c.style.clipPath = cut > 0.5 ? `inset(-80px -80px ${(cut / p.s).toFixed(1)}px -80px)` : "";
+    };
+
+    // A sheet between its place in the folder and its place on the front. It
+    // rises behind the front panel until its top reaches the top of the
+    // screen, then comes down over the panel's lip: the part below the lip
+    // is uncovered as it comes, so it never jumps in front.
+    const overLip = (f: File, c: HTMLElement, inside: Pose, laid: Pose, t: number, k: number, d: number) => {
+      const apex: Pose = {
+        x: lerp(inside.x, laid.x, 0.4),
+        y: Math.max(-0.03 * stageH, f.front.t - 0.6 * f.H) - f.y0,
+        s: inside.s,
+        r: inside.r - 0.8,
+      };
+      if (t < RISE) {
+        place(f, c, mixPose(inside, apex, easeOut(t / RISE)), 5 + f.n - k, false);
+        return;
       }
+      const q = smooth((t - RISE) / (1 - RISE));
+      const p = mixPose(apex, laid, q);
+      const bottom = f.y0 + p.y + f.H * p.s;
+      place(f, c, p, 30 + f.n - d, false, (bottom - f.front.t) * (1 - easeOut(q)));
     };
 
     // Which folder is in front, and how far through a change of front.
@@ -504,6 +513,7 @@ export default function CabinetMotion({ steps }: { steps: number[] }) {
         let scrawl = 0;
         let printed = 1;
         let mess = 0;
+        let crop = 0;
 
         if (onDesk) {
           // Filed back first, so the first folder lands last, on top.
@@ -511,6 +521,7 @@ export default function CabinetMotion({ steps }: { steps: number[] }) {
           strike = smooth(span(D, STRIKE_START + o * STRIKE_GAP, STRIKE));
           const t = span(D, FLY_START + o * FLY_GAP, FLY);
           const m = smooth(t);
+          crop = f.crop * (1 - m);
           const cab: Pose = { x: 0, y: -i * peek, s: 1, r: 0 };
           // Picked up off the heap: it arcs up and comes a little closer
           // on the way, then settles onto the stack with a small give.
@@ -555,6 +566,7 @@ export default function CabinetMotion({ steps }: { steps: number[] }) {
         }
 
         f.section.style.transform = transformOf(pose);
+        f.section.style.clipPath = crop > 0.5 ? `inset(-100vh 0 ${(f.bottom + crop).toFixed(1)}px 0 round 0 0 18px 18px)` : "";
         f.section.style.zIndex = String(z);
         f.section.style.setProperty("--shade", shade.toFixed(3));
         f.section.style.setProperty("--strike", strike.toFixed(3));
@@ -569,11 +581,11 @@ export default function CabinetMotion({ steps }: { steps: number[] }) {
 
         if (back > 0) {
           // Back into the folder, deepest sheet first.
+          markCurrent(f, f.n - 1);
           f.cards.forEach((c, k) => {
             const d = (k + 1) % f.n;
-            const t = smooth(clamp((back - (f.n - 1 - d) * g) / spread));
-            const p = between(deckPose(f, d, k), f.inFolder[k], t, small ? 0 : 0.05 * f.H, small ? 0 : -2);
-            place(f, c, p, overlapsFront(f, p) ? 5 + f.n - k : 30 + f.n - d, false);
+            const t = clamp((back - (f.n - 1 - d) * g) / spread);
+            overLip(f, c, f.inFolder[k], deckPose(f, d, k), 1 - t, k, d);
           });
           if (back < 1) state.push(`${i}:return:${back.toFixed(2)}`);
           return;
@@ -583,7 +595,7 @@ export default function CabinetMotion({ steps }: { steps: number[] }) {
         if (out <= 0) {
           // In the folder: stuffed in anyhow on the desk, squared up once filed.
           f.cards.forEach((c, k) => {
-            const p = mess > 0 ? between(f.inFolder[k], f.mess[k], mess, 0, 0) : f.inFolder[k];
+            const p = mess > 0 ? mixPose(f.inFolder[k], f.mess[k], mess) : f.inFolder[k];
             place(f, c, p, 5 + f.n - k, false);
           });
           return;
@@ -592,9 +604,7 @@ export default function CabinetMotion({ steps }: { steps: number[] }) {
         if (out < 1) {
           // Out of the folder together, front sheet leading.
           f.cards.forEach((c, k) => {
-            const t = smooth(clamp((out - k * g) / spread));
-            const p = between(f.inFolder[k], deckPose(f, k, k), t, small ? 0 : 0.07 * f.H, small ? 0 : 2);
-            place(f, c, p, overlapsFront(f, p) ? 5 + f.n - k : 30 + f.n - k, false);
+            overLip(f, c, f.inFolder[k], deckPose(f, k, k), clamp((out - k * g) / spread), k, k);
           });
           state.push(`${i}:out:${out.toFixed(2)}`);
           return;
@@ -610,8 +620,12 @@ export default function CabinetMotion({ steps }: { steps: number[] }) {
           if (k === step && t > 0) {
             const a0 = deckPose(f, 0, k);
             const b0 = deckPose(f, f.n - 1, k);
-            const p = between(a0, b0, t, (small ? 0.03 : 0.06) * f.H, -6);
-            p.x -= (small ? 0.78 : 0.56) * f.W * Math.sin(Math.PI * t);
+            // Out to the right, the side the deck fans to, clear of the title.
+            const swing = Math.sin(Math.PI * t);
+            const p = mixPose(a0, b0, t);
+            p.x += (small ? 0.86 : 0.6) * f.W * swing;
+            p.y -= 0.03 * f.H * swing;
+            p.r += 5 * swing;
             place(f, c, p, t < 0.5 ? 60 : 25, t < 0.5);
           } else {
             const d = ((k - step + f.n) % f.n) - t;
@@ -621,11 +635,7 @@ export default function CabinetMotion({ steps }: { steps: number[] }) {
         state.push(`${i}:shuffle:${(step + t).toFixed(2)}`);
       });
 
-      const l = lift && y > liftStart ? smooth(clamp((y - liftStart) / (liftEnd - liftStart))) * lift : 0;
-      stage.style.transform = l ? `translate3d(0, ${(-l).toFixed(1)}px, 0)` : "";
-
       if (verify) {
-        state.push(`lift:${l.toFixed(0)}`);
         // The stage's own top too: it unpins and scrolls away at the end.
         state.push(`stage:${Math.round(stage.getBoundingClientRect().top)}`);
         cabinet.setAttribute("data-sc-verify-state", state.join("|"));
@@ -757,7 +767,7 @@ export default function CabinetMotion({ steps }: { steps: number[] }) {
     if (inView) for (const s of stage.querySelectorAll("[data-file]")) inView.observe(s);
     const sync = () => {
       cabinet.classList.toggle("is-plain", plain && !reduce.matches);
-      return reduce.matches || plain ? disable() : enable();
+      return reduce.matches || short.matches || plain ? disable() : enable();
     };
     sync();
     // Arriving on the plain page from the desk's link: go to the folder asked for.
@@ -782,6 +792,7 @@ export default function CabinetMotion({ steps }: { steps: number[] }) {
     addEventListener("scroll", request, { passive: true });
     addEventListener("resize", onResize);
     reduce.addEventListener("change", sync);
+    short.addEventListener("change", sync);
     document.addEventListener("click", onClick);
     cabinet.addEventListener("focusin", onFocus);
     addEventListener("hashchange", onHash);
@@ -795,6 +806,7 @@ export default function CabinetMotion({ steps }: { steps: number[] }) {
       removeEventListener("scroll", request);
       removeEventListener("resize", onResize);
       reduce.removeEventListener("change", sync);
+      short.removeEventListener("change", sync);
       document.removeEventListener("click", onClick);
       cabinet.removeEventListener("focusin", onFocus);
       removeEventListener("hashchange", onHash);

@@ -7,8 +7,6 @@
 :root {
   --paper: #f4f6fa;
   --sheet: #ffffff;
-  /* The front folder (hero): warm card, like the inside of a manila folder. */
-  --cover: #fbf8f1;
   --ink: #141c4d;
   --biro: #2541d1;
   --graphite: #565c70;
@@ -27,7 +25,13 @@
   /* Side margin for every section, the cabinet's stage included, so the
      page keeps one width: the gutter, or centred at 1680 on wide screens. */
   --page-x: max(var(--gutter), calc((100vw - 1680px) / 2));
-  --header-h: 88px;
+  /* Down to the front folder's top edge: the same as the cabinet's stack. */
+  --header-h: calc(12px + clamp(20px, 6svh, 52px) + clamp(34px, 5svh, 46px));
+}
+@media (max-width: 760px) {
+  :root {
+    --header-h: 68px;
+  }
 }
 
 html {
@@ -100,65 +104,65 @@ a {
 }
 
 /* ---------- Header ---------- */
-/* The top of a cabinet. The hero is the front folder, white, with the name
-   on its tab. Behind it the five section folders' edges are stacked
-   (Method nearest, Contact at the back), each tab standing on its own
-   folder, one --step higher than the one in front, like the stack below. */
+/* The top of the cabinet, laid out like the stack further down: Home is the
+   front folder's tab, and each tab behind it stands one --step higher on its
+   own folder's edge. The folder's top sits at the same height as the
+   cabinet's, so scrolling from one to the other changes nothing. */
 .site-header {
-  --step: 5px;
+  --tab-h: clamp(34px, 5svh, 46px);
+  --step: clamp(3.4px, 1svh, 8.6px);
   --edges: calc(6 * var(--step));
   /* The front folder's top corners; the edges reach down behind them. */
   --fold-r: 18px;
   height: var(--header-h);
   position: relative;
   isolation: isolate;
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: 16px;
-  padding-top: 20px;
+  --tabs: 7;
+  display: grid;
+  grid-template-columns: repeat(var(--tabs), minmax(0, 1fr));
+  align-items: end;
+  gap: 6px;
+  padding-inline: max(var(--page-x), 32px);
 }
-/* The front folder's tab. Overlaps the hero by a pixel so there is no seam. */
-.site-header .name {
+/* Its links take their own columns beside Home. */
+.site-header nav {
+  grid-column: 2 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+  align-items: end;
+}
+.site-header a {
+  --c: var(--f-back);
   position: relative;
-  z-index: 12;
-  margin-bottom: -1px;
-  padding: 9px 18px 10px;
-  border-radius: 10px 10px 0 0;
-  background: var(--cover);
-  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: calc(var(--tab-h) + 1px);
+  padding: 0 6px 3px;
+  border-radius: 12px 12px 0 0;
+  background: var(--c);
+  color: var(--ink);
+  font-size: clamp(0.95rem, 1.15vw, 1.2rem);
+  font-weight: 720;
   font-stretch: 112%;
+  letter-spacing: 0.01em;
   text-decoration: none;
   white-space: nowrap;
   -webkit-tap-highlight-color: transparent;
 }
-.site-header nav {
-  display: flex;
-  align-items: flex-end;
-  gap: 8px;
-  font-size: 0.92rem;
+.site-header .name {
+  z-index: 12;
+  margin-bottom: -1px;
 }
 .site-header nav a {
-  position: relative;
   z-index: calc(10 - var(--k));
   /* Overlaps its folder's edge by a pixel so there is no seam. */
   margin-bottom: calc((var(--k) + 1) * var(--step) - 1px);
-  padding: 8px clamp(10px, 1.4vw, 16px) 7px;
-  border-radius: 9px 9px 0 0;
-  background: var(--f-back);
-  color: var(--ink);
-  font-weight: 650;
-  text-decoration: none;
-  white-space: nowrap;
-  -webkit-tap-highlight-color: transparent;
 }
 /* Curved shoulders where the tab meets its folder. */
-.site-header nav a::before,
-.site-header nav a::after,
-.site-header .name::before,
-.site-header .name::after {
-  --c: var(--f-back);
-  --s: 6px;
+.site-header a::before,
+.site-header a::after {
+  --s: 8px;
   content: "";
   position: absolute;
   bottom: 0;
@@ -167,28 +171,26 @@ a {
 }
 .site-header .name::before,
 .site-header .name::after {
-  --c: var(--cover);
-  --s: 8px;
   bottom: 1px;
 }
-.site-header nav a::before,
-.site-header .name::before {
+.site-header a::before {
   right: calc(100% - 0.5px);
   background: radial-gradient(circle at 0 0, transparent calc(var(--s) - 0.5px), var(--c) var(--s));
 }
-.site-header nav a::after,
-.site-header .name::after {
+.site-header a::after {
   left: calc(100% - 0.5px);
   background: radial-gradient(circle at 100% 0, transparent calc(var(--s) - 0.5px), var(--c) var(--s));
 }
 /* Ink stays (9:1 on every tab colour); hover underlines. */
 @media (hover: hover) {
-  .site-header .name:hover,
-  .site-header nav a:hover {
+  .site-header a:hover {
     text-decoration: underline;
     text-decoration-thickness: 2px;
     text-underline-offset: 4px;
   }
+}
+.site-header a:focus-visible {
+  outline-offset: -6px;
 }
 /* Full width like the front folder. Not a stacking context, so each edge
    sits between the tabs in depth. */
@@ -202,7 +204,7 @@ a {
   inset: auto 0 0;
   height: calc((var(--k) + 1) * var(--step) + var(--fold-r));
   z-index: calc(10 - var(--k));
-  border-radius: 16px 16px 0 0;
+  border-radius: var(--fold-r) var(--fold-r) 0 0;
   background: var(--f-back);
 }
 /* The front folder's shadow on the folders behind it. */
@@ -212,60 +214,47 @@ a {
   inset: auto 0 var(--fold-r);
   z-index: 11;
   height: 7px;
-  background: linear-gradient(to top, rgba(20, 28, 77, 0.16), transparent);
+  background: linear-gradient(to top, rgba(20, 28, 77, 0.14), transparent);
 }
 .nav-short {
   display: none;
 }
-/* Phones: Home and the five section tabs in one row (Contact is left to
-   the floating Email button), short names. Home is the front folder's tab,
-   so it is the biggest; the five behind overlap like stacked folder tabs.
-   The header has a set height so the hero can fill the rest of the screen. */
+@media (max-width: 1100px) {
+  .site-header .nav-full,
+  .actions .nav-full {
+    display: none;
+  }
+  .site-header .nav-short,
+  .actions .nav-short {
+    display: inline;
+  }
+}
+/* Phones: Home and the five sections share the row, with short names.
+   Contact is left to the floating Email button. */
 @media (max-width: 760px) {
-  :root {
-    --header-h: 72px;
-  }
   .site-header {
-    --step: 3px;
+    --tab-h: 36px;
+    --step: 4.8px;
     --edges: calc(5 * var(--step));
+    --tabs: 6;
+    --fold-r: 14px;
     gap: 4px;
-    padding-inline: 8px;
-    font-size: clamp(11px, 3.1vw, 12.5px);
-    line-height: 1.25;
+    padding-inline: 14px;
   }
-  .site-header .name {
-    padding: 12px 11px 11px;
-    border-radius: 10px 10px 0 0;
-    font-size: 14px;
+  .site-header a {
+    padding-inline: 0;
+    border-radius: 9px 9px 0 0;
+    font-size: clamp(0.6rem, 3.05vw, 0.9rem);
     font-stretch: 100%;
-    font-weight: 750;
+    letter-spacing: 0;
   }
-  .site-header nav {
-    flex: 1;
-    justify-content: flex-end;
-    gap: 0;
-    font-size: inherit;
-  }
-  .site-header nav a {
-    margin-left: -6px;
-    padding: 11px 6px 10px 11px;
-    border-radius: 8px 8px 0 0;
-    box-shadow: -2px 0 3px -2px rgba(20, 28, 77, 0.25);
-  }
-  .site-header nav a:first-child {
-    margin-left: 0;
+  .site-header a::before,
+  .site-header a::after {
+    --s: 5px;
   }
   .site-header .nav-wide,
   .nav-edges [data-tone="sage"] {
     display: none;
-  }
-  .site-header nav a::before,
-  .site-header nav a::after {
-    --s: 4px;
-  }
-  .site-header .name::before,
-  .site-header .name::after {
-    --s: 6px;
   }
   .nav-full {
     display: none;
@@ -276,37 +265,50 @@ a {
 }
 
 /* ---------- Hero ---------- */
-/* The front folder: drawn over the header so its corners hide the edges.
-   Warm card with a faint dot grid, fading into the page at the bottom. One
-   message and one picture: the words (name, headline, lede, buttons) and,
-   beside them on wide screens, a customer's question answered by code
-   (HeroObjects). It fills the first screen. */
+/* The front folder, full width in manila: a back panel with a lip, the front
+   panel with its thumb notch, the name on a typed label, and one sheet laid
+   on it, as in every folder below. Drawn over the header so its corners hide
+   the edges behind. */
 .hero {
+  --lip: clamp(16px, 2.6svh, 26px);
+  --notch: 22px;
   position: relative;
   z-index: 1;
   display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  grid-template-columns: minmax(0, 0.88fr) minmax(0, 1fr);
   align-items: center;
-  column-gap: clamp(40px, 5vw, 112px);
-  min-height: calc(100svh - var(--header-h));
-  padding-block: clamp(36px, 7svh, 104px);
-  overflow: clip;
-  border-radius: 18px 18px 0 0;
-  background:
-    linear-gradient(to bottom, var(--cover) 0, transparent 90px),
-    linear-gradient(to top, var(--paper) 0, transparent 140px),
-    radial-gradient(circle at 1px 1px, rgba(20, 28, 77, 0.12) 1px, transparent 1.5px) 0 0 / 22px 22px,
-    var(--cover);
+  column-gap: clamp(36px, 4.6vw, 96px);
+  /* A little short of the screen, so the folder's bottom edge shows. */
+  min-height: calc(100svh - var(--header-h) - 18px);
+  padding-block: calc(var(--lip) + clamp(24px, 5svh, 56px)) clamp(24px, 5svh, 56px);
+  border-radius: 18px;
+  background: var(--f-back);
+  box-shadow: 0 26px 44px -30px rgba(20, 28, 77, 0.6);
+}
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: var(--lip) 0 0;
+  border-radius: 18px;
+  background: var(--f-front);
+  mask: radial-gradient(circle var(--notch) at 50% 0, transparent calc(var(--notch) - 1px), #000 var(--notch));
+}
+.hero > * {
+  position: relative;
 }
 .hero-copy {
+  --nf: clamp(34px, 5.1vw, 92px);
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  max-width: 680px;
 }
-/* The name, on a manila folder of its own: back panel with a tab, a sheet
-   showing above the front panel, and a typed label on the front. Sized in
-   --nf, the name's size. */
+/* The label, stuck on by hand. */
+.hero-name {
+  rotate: -1.5deg;
+}
+/* A small manila folder with a typed label, for the 404 page: back panel
+   with a tab, a sheet showing above the front panel, and the label. Sized in
+   --nf, the label's type size. */
 .name-folder {
   --nf: clamp(26px, 2.9vw, 54px);
   position: relative;
@@ -365,16 +367,13 @@ a {
   white-space: nowrap;
 }
 .headline {
-  margin-top: clamp(18px, 3svh, 32px);
+  margin-top: clamp(20px, 3.6svh, 40px);
   font-stretch: 112%;
   font-weight: 800;
-  font-size: clamp(1.75rem, 2.9vw + 0.5rem, min(4.5rem, 6.3svh));
+  font-size: clamp(1.75rem, 2.75vw + 0.5rem, min(4.25rem, 6.1svh));
   line-height: 1.02;
   letter-spacing: -0.02em;
   text-wrap: balance;
-}
-.headline span {
-  color: var(--graphite);
 }
 .hero-copy .lede {
   margin-top: 20px;
@@ -453,81 +452,88 @@ a {
   }
 }
 /* ---------- The hero's picture ----------
-   Two straight cards, sized in em off .objs: the customer's chat, and the
-   code step that answered it, overlapping it from below. */
-.objs {
-  --lift-card: 0 1px 0 rgba(20, 28, 77, 0.06), 0 22px 40px -20px rgba(20, 28, 77, 0.5);
-  position: relative;
-  height: 24em;
-  font-size: clamp(13px, 1.15vw, 18px);
-}
-.obj {
-  position: absolute;
-  width: var(--w, 14em);
-}
-.obj-inner {
-  position: relative;
-  rotate: var(--tilt, 0deg);
-  animation: drop 300ms calc(0.3s + var(--n, 0) * 100ms) ease-out both;
-}
-/* Filed under their folder's tab. */
-.card .obj-inner {
-  padding: 0.85em 1em 0.9em;
-  border-radius: 0 0.85em 0.85em 0.85em;
+   One white sheet on the folder, sized in em: the customer's message, the
+   code that answers it, and the reply. */
+.demo {
+  display: flex;
+  flex-direction: column;
+  padding: 1em;
+  border-radius: 3px;
   background: var(--sheet);
-  box-shadow: inset 0 3px 0 var(--f-back), var(--lift-card);
+  box-shadow: 0 1px 0 rgba(20, 28, 77, 0.06), 0 14px 32px -16px rgba(20, 28, 77, 0.5);
+  font-size: clamp(14px, min(1.28vw, 2.2svh), 23px);
+}
+.demo-bar {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.55em 1em;
+  background: #1f6f54;
+  color: #fff;
+  font-size: 0.86em;
+  font-weight: 650;
+  line-height: 1.4;
+}
+.demo-thread {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1em;
+  padding: 1.3em 1.2em 1.4em;
+  background: var(--paper);
+}
+.msg {
+  width: fit-content;
+  max-width: 88%;
+  padding: 0.5em 0.8em 0.55em;
+  border-radius: 0.7em;
+  box-shadow: 0 1px 1px rgba(20, 28, 77, 0.14);
+  font-size: 1.3em;
   line-height: 1.3;
 }
-.obj-tab {
-  position: absolute;
-  bottom: 100%;
-  left: 0;
-  padding: 0.3em 0.75em 0.2em;
-  border-radius: 0.6em 0.6em 0 0;
-  background: var(--f-back);
-  color: var(--ink);
-  font-size: max(11px, 0.78em);
-  font-weight: 750;
-  line-height: 1.2;
+.msg.is-in {
+  border-top-left-radius: 0.15em;
+  background: var(--sheet);
 }
-.ui-msg {
-  width: fit-content;
-  max-width: 92%;
-  padding: 0.45em 0.7em;
-  border-radius: 0.7em;
+.msg.is-out {
+  margin-left: auto;
+  border-top-right-radius: 0.15em;
+  background: #d3f6c9;
 }
-.ui-msg.in {
-  background: var(--paper);
-  border-top-left-radius: 0.2em;
-}
-.ui-msg.out {
-  margin: 0.45em 0 0 auto;
-  background: #d8f8cf;
-  border-top-right-radius: 0.2em;
-  animation: pop 0.35s 1.2s both;
-}
-.ui-msg.out span {
+.msg.is-out span {
   display: block;
-  margin-top: 0.15em;
-  color: #2f7a43;
-  font-size: max(11px, 0.82em);
+  color: #2a6d3b;
+  font-size: max(12px, 0.7em);
   font-weight: 650;
   text-align: right;
 }
-.code .obj-inner {
-  padding: 0.9em 1.05em 1em;
-  border-radius: 0 0.85em 0.85em 0.85em;
+.demo-code {
+  overflow: hidden;
+  border-radius: 0.6em;
   background: var(--ink);
   color: #e9ecf8;
-  box-shadow: inset 0 3px 0 var(--f-back), var(--lift-card);
 }
-.code pre {
-  font: 500 max(11px, 0.76em) / 1.55 var(--mono);
+.demo-code-name {
+  padding: 0.6em 1.2em 0.5em;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  color: #c9d0ee;
+  font-size: max(12px, 0.82em);
+  font-weight: 650;
+  line-height: 1.4;
+}
+.demo-code pre {
+  padding: 0.8em 0 0.9em;
+  font: 500 max(11px, 0.92em) / 1.6 var(--mono);
+  font-variant-ligatures: none;
   white-space: pre;
-  overflow: hidden;
+}
+.demo-code code {
+  font: inherit;
+}
+.code-line {
+  display: block;
+  padding-inline: 1.1em;
 }
 .tok-k {
-  color: #9cacff;
+  color: #a9b7ff;
 }
 .tok-s {
   color: #f5e9a3;
@@ -535,89 +541,132 @@ a {
 .tok-f {
   color: #9fe0c9;
 }
-[data-obj="ask-card"]  { --w: 16em; --tilt: -1.5deg; --n: 0; top: 0; left: 0; }
-[data-obj="code-card"] { --w: 21em; --tilt: 1deg; --n: 1; right: 0; bottom: 0; z-index: 1; }
+/* The thread plays once: the question, the code line by line, the reply. */
+@media (prefers-reduced-motion: no-preference) {
+  .msg.is-in {
+    transform-origin: 0 0;
+    animation: pop 320ms 0.35s ease-out both;
+  }
+  .code-line {
+    animation: run 520ms calc(0.85s + var(--n) * 110ms) ease-out both;
+  }
+  .msg.is-out {
+    transform-origin: 100% 0;
+    animation: pop 320ms 1.95s ease-out both;
+  }
+}
+@keyframes run {
+  from {
+    opacity: 0.25;
+    background: rgba(255, 255, 255, 0);
+  }
+  45% {
+    opacity: 1;
+    background: rgba(255, 255, 255, 0.16);
+  }
+}
 
-/* Below 1000px: one centred column, the picture under the buttons, taking
-   the room left so the hero still fills the screen. */
+/* Below 1000px: one column, the sheet under the buttons. */
 @media (max-width: 999px) {
   .hero {
     display: flex;
     flex-direction: column;
     align-items: stretch;
     justify-content: center;
+    gap: clamp(20px, 3svh, 40px);
+    padding-block: calc(var(--lip) + clamp(20px, 3svh, 40px)) clamp(20px, 3svh, 40px);
   }
   .hero-copy {
-    align-items: center;
-    align-self: center;
-    text-align: center;
+    --nf: clamp(34px, min(11.4vw, 6svh), 92px);
   }
   .hero-copy .lede {
-    margin-inline: auto;
+    max-width: none;
   }
-  .actions {
-    justify-content: center;
+  .hero-copy .actions {
+    margin-top: 24px;
   }
-  .objs {
-    flex: none;
-    width: min(100%, 30em);
-    height: 22em;
-    align-self: center;
-    margin-top: clamp(28px, 5svh, 56px);
-    font-size: clamp(12px, 3.5vw, 15px);
+  .demo {
+    font-size: clamp(12px, 1.4svh, 18px);
   }
-  [data-obj="code-card"] { --w: min(21em, 92%); }
 }
 @media (max-width: 760px) {
   .hero {
-    padding-block: clamp(16px, 3svh, 28px) clamp(20px, 3.5svh, 32px);
+    --lip: 14px;
+    --notch: 13px;
+    justify-content: flex-start;
+    gap: clamp(16px, 2.6svh, 26px);
+    min-height: calc(100svh - var(--header-h) - 12px);
+    padding-block: calc(var(--lip) + clamp(18px, 3svh, 30px)) clamp(16px, 2.4svh, 24px);
+    border-radius: 14px;
   }
-  .name-folder {
-    --nf: clamp(20px, 5.6vw, 28px);
+  .hero::before {
+    border-radius: 14px;
   }
   .headline {
-    margin-top: clamp(14px, 2.4svh, 22px);
-    font-size: clamp(1.6rem, 7vw, 2.2rem);
+    margin-top: clamp(14px, 2.3svh, 22px);
+    font-size: clamp(1.45rem, 6.9vw, 2.2rem);
   }
   .hero-copy .lede {
-    margin-top: 14px;
+    margin-top: 12px;
+    max-width: none;
     font-size: 1.05rem;
   }
   .actions {
     gap: 12px;
-    margin-top: 22px;
+    margin-top: clamp(14px, 2.2svh, 22px);
   }
   .btn.primary {
-    min-height: 58px;
+    min-height: 56px;
     padding: 0 24px 0 20px;
     font-size: 1.15rem;
   }
   .btn:not(.primary) {
-    min-height: 58px;
+    min-height: 56px;
     padding: 0 18px;
   }
-  .hero {
-    justify-content: flex-start;
+  .demo {
+    padding: 0.6em;
+    font-size: clamp(12px, min(3.6vw, 1.66svh), 16px);
   }
-  .objs {
-    flex: 1 0 auto;
-    height: auto;
-    min-height: 17em;
-    margin-top: clamp(22px, 4svh, 32px);
-    font-size: clamp(11px, min(3.5vw, 1.6svh), 15px);
+  .demo-bar {
+    padding-block: 0.4em;
   }
-  [data-obj="code-card"] { --w: 100%; }
+  .demo-thread {
+    gap: 0.7em;
+    padding: 0.8em;
+  }
+  .msg {
+    max-width: 96%;
+    font-size: 1.15em;
+  }
+  .demo-code pre {
+    padding: 0.4em 0 0.5em;
+    font-size: clamp(10.5px, 2.95vw, 13px);
+    line-height: 1.45;
+  }
+  .code-line {
+    padding-inline: 0.9em;
+  }
 }
-/* Short phones: a smaller name and headline leave the picture room. */
-@media (max-width: 760px) and (max-height: 780px) {
-  .name-folder {
-    --nf: 18px;
+/* Phones in a browser with its bars showing: the two messages alone. */
+@media (max-width: 760px) and (max-height: 760px) {
+  .hero-copy {
+    --nf: clamp(30px, 10vw, 44px);
   }
-  .headline {
-    font-size: 1.5rem;
+  .demo {
+    font-size: 14px;
+  }
+  .demo-code {
+    display: none;
+  }
+  .msg.is-out {
+    animation-delay: 1s;
   }
 }
 @media (max-width: 380px) {
+  .msg {
+    font-size: 1.05em;
+  }
   .actions {
     gap: 8px;
   }
@@ -629,10 +678,17 @@ a {
     padding-inline: 14px;
   }
 }
-/* Phones on their side: no height for the picture. */
-@media (max-height: 500px) {
-  .objs {
-    display: none;
+/* The smallest phones still get the whole thread on the first screen. */
+@media (max-width: 340px) {
+  .hero-copy .lede {
+    font-size: 0.95rem;
+  }
+  .btn.primary,
+  .btn:not(.primary) {
+    min-height: 48px;
+  }
+  .demo {
+    font-size: 12.5px;
   }
 }
 
@@ -650,9 +706,7 @@ a {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .name-folder,
-  .obj-inner,
-  .ui-msg.out {
+  .name-folder {
     animation: none;
   }
 }
@@ -690,6 +744,37 @@ a {
   font-weight: 720;
   font-stretch: 112%;
 }
+.contact-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+  gap: clamp(40px, 6vw, 120px);
+  align-items: center;
+}
+/* A sheet from the last folder. */
+.about {
+  max-width: 520px;
+  padding: clamp(22px, 2.4vw, 38px);
+  border-radius: 4px;
+  background: var(--sheet);
+  box-shadow: 0 1px 0 rgba(20, 28, 77, 0.06), 0 22px 44px -22px rgba(20, 28, 77, 0.55);
+  rotate: 1deg;
+}
+.about h3 {
+  font-size: 1.35rem;
+  font-weight: 760;
+  font-stretch: 115%;
+  line-height: 1.1;
+}
+.about p {
+  margin-top: 0.8em;
+  text-wrap: pretty;
+}
+@media (max-width: 999px) {
+  .contact-main {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 44px;
+  }
+}
 .contact-actions {
   display: flex;
   flex-wrap: wrap;
@@ -701,7 +786,7 @@ a {
   margin-top: 32px;
   font-stretch: 112%;
   font-weight: 800;
-  font-size: clamp(1.05rem, 3.4vw, 2.6rem);
+  font-size: clamp(1.15rem, 2.7vw, 2.4rem);
   letter-spacing: -0.01em;
   line-height: 1.1;
   color: var(--ink);
@@ -755,12 +840,26 @@ a {
   translate: 0 0;
   pointer-events: auto;
 }
-@media (max-width: 760px) {
+/* The same query as the cabinet's stacked layout. */
+@media (max-width: 760px), (max-aspect-ratio: 4/5) {
   .cta-float {
     top: auto;
     right: 14px;
     bottom: max(14px, env(safe-area-inset-bottom));
     min-height: 52px;
+  }
+}
+/* On the one-page view the sheets run under the top corner. */
+:root:has(.cabinet:not(.is-live)) .cta-float {
+  top: auto;
+  bottom: max(14px, env(safe-area-inset-bottom));
+}
+/* Room for the sheet numbers beside it. */
+@media (max-width: 359px) {
+  .cta-float {
+    gap: 7px;
+    padding: 0 12px 0 10px;
+    font-size: 0.95rem;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -839,4 +938,18 @@ a {
   .shot-close:active {
     scale: 0.96;
   }
+}
+
+/* ---------- Page not found ---------- */
+.lost {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  padding-block: 64px;
+  background: var(--paper);
+}
+.lost .lede {
+  margin-top: 14px;
 }

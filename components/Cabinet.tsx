@@ -1,16 +1,16 @@
 import type { CSSProperties, ReactNode } from "react";
-import { experience, method, sites, skills, tools } from "@/lib/content";
+import { experience, method, projects, sites, skills } from "@/lib/content";
 import CabinetMotion from "./CabinetMotion";
-import { BrowserShot, CalendarSketch, RoleMark, StudioSketch } from "./CardVisuals";
+import { BrowserShot } from "./CardVisuals";
 
 /*
-  Each section is a folder on the left with its cards beside it, after a
-  desk where a shop's paper folders sit beside a computer. Without
-  CabinetMotion (no JS, reduced motion) that is the whole layout. With it,
-  one sticky stage plays it: the real folders start as the heap on the desk,
-  get relabelled and file themselves into a stack, each folder's cards slide
-  out to the right together, and scrolling shuffles the front card, then the
-  front folder, to the back.
+  Each section is a folder with its cards, after a desk where a shop's paper
+  folders sit beside a computer. Without CabinetMotion (no JS, reduced
+  motion) the folder stands beside a column of its cards. With it, one sticky
+  stage plays it: the real folders start as the heap on the desk, get
+  relabelled and file themselves into a stack that fills the screen, each
+  folder's cards come out over its lip and lie on its front, and scrolling
+  shuffles the front card, then the front folder, to the back.
 */
 
 /** label: its name in the folder's index. visual: the picture half, if any. */
@@ -24,10 +24,10 @@ type FolderSpec = {
   tone: string;
   /** Scroll per shuffle, in viewport heights. */
   step: number;
-  /** "split": picture beside text. "wide": picture above text. "list": text only. */
-  layout: "split" | "wide" | "list";
-  /** Sheet size: short sheets for short content, like index cards. */
-  size: "tall" | "full" | "mid" | "small";
+  /** "wide": picture above text. "list": no picture. */
+  layout: "wide" | "list";
+  /** Sheet size: shorter sheets for short content, like index cards. */
+  size: "full" | "mid";
   noun: string;
   /** What the count on the folder counts, when one sheet holds several things. */
   count?: number;
@@ -37,8 +37,6 @@ type FolderSpec = {
   screen: string;
   cards: Card[];
 };
-
-const sheets = ["white", "pink", "yellow"];
 
 /** What a project is built with, as small typed labels. */
 function Stack({ items }: { items?: string[] }) {
@@ -54,13 +52,80 @@ function Stack({ items }: { items?: string[] }) {
 
 const folders: FolderSpec[] = [
   {
+    id: "projects",
+    tab: "Projects",
+    title: "Projects I've built",
+    tone: "straw",
+    step: 0.42,
+    layout: "wide",
+    size: "full",
+    noun: "projects",
+    scrawl: "Customers",
+    screen: "Customers",
+    cards: projects.map((t) => ({
+      key: t.title,
+      label: t.title,
+      visual: <BrowserShot {...t.shot} />,
+      body: (
+        <>
+          <h3 className="card-title">{t.title}</h3>
+          <p className="card-text">{t.description}</p>
+          <Stack items={t.stack} />
+          <p className="card-links">
+            {t.href && <a href={t.href}>Visit site</a>}
+            {t.code && (
+              <a href={t.code} aria-label={`View the code for ${t.title}`}>
+                View code
+              </a>
+            )}
+          </p>
+        </>
+      ),
+    })),
+  },
+  {
+    id: "websites",
+    tab: "Websites",
+    short: "Sites",
+    title: "Websites and dashboards",
+    tone: "rose",
+    step: 0.42,
+    layout: "wide",
+    size: "full",
+    noun: "sites",
+    scrawl: "Stock count",
+    screen: "Stock",
+    cards: sites.map((s) => ({
+      key: s.title,
+      label: s.title,
+      visual: <BrowserShot src={s.image} label={s.domain} alt={s.alt} focus={s.focus} phone={s.phone} />,
+      body: (
+        <>
+          <h3 className="card-title">{s.title}</h3>
+          <p className="card-text">{s.description}</p>
+          <Stack items={s.stack} />
+          <p className="card-links">
+            <a href={s.href} aria-label={`${s.linkLabel}: ${s.title}`}>
+              {s.linkLabel}
+            </a>
+            {s.code && (
+              <a href={s.code} aria-label={`View the code for ${s.title}`}>
+                View code
+              </a>
+            )}
+          </p>
+        </>
+      ),
+    })),
+  },
+  {
     id: "method",
     tab: "Method",
     title: "How a project runs",
     tone: "slate",
     step: 0.3,
     layout: "list",
-    size: "tall",
+    size: "mid",
     noun: "steps",
     count: method.length,
     scrawl: "Who owes us",
@@ -86,75 +151,13 @@ const folders: FolderSpec[] = [
     ],
   },
   {
-    id: "websites",
-    tab: "Websites",
-    short: "Sites",
-    title: "Websites and dashboards",
-    tone: "rose",
-    step: 0.4,
-    layout: "wide",
-    size: "full",
-    noun: "sites",
-    scrawl: "Stock count",
-    screen: "Stock",
-    cards: sites.map((s) => ({
-      key: s.title,
-      label: s.title,
-      visual: s.image ? (
-        <BrowserShot src={s.image} label={s.domain} alt={`${s.title}, home page`} focus={s.focus} />
-      ) : (
-        <StudioSketch domain={s.domain} types={["Sermons", "Events", "Gallery", "Bulletin"]} />
-      ),
-      body: (
-        <>
-          <h3 className="card-title">{s.title}</h3>
-          <p className="card-text">{s.description}</p>
-          <Stack items={s.stack} />
-          <p className="card-links">
-            <a href={s.href}>{s.linkLabel}</a>
-            {s.code && <a href={s.code}>View code</a>}
-          </p>
-        </>
-      ),
-    })),
-  },
-  {
-    id: "tools",
-    tab: "Tools",
-    title: "Things I build for myself",
-    tone: "straw",
-    step: 0.4,
-    layout: "wide",
-    size: "full",
-    noun: "projects",
-    scrawl: "Customers",
-    screen: "Customers",
-    cards: tools.map((t) => ({
-      key: t.title,
-      label: t.title,
-      visual: t.shot ? <BrowserShot {...t.shot} /> : <CalendarSketch />,
-      body: (
-        <>
-          <h3 className="card-title">{t.title}</h3>
-          <p className="card-text">{t.description}</p>
-          <Stack items={t.stack} />
-          <p className="card-links">
-            <a href={t.code} aria-label={`View the code for ${t.title}`}>
-              View code
-            </a>
-          </p>
-        </>
-      ),
-    })),
-  },
-  {
     id: "skills",
     tab: "Skills",
     title: "What I build with",
     tone: "lilac",
     step: 0.3,
     layout: "list",
-    size: "tall",
+    size: "mid",
     noun: "areas",
     count: skills.length,
     scrawl: "Price list",
@@ -191,28 +194,40 @@ const folders: FolderSpec[] = [
     title: "Work history",
     tone: "teal",
     step: 0.3,
-    layout: "split",
-    size: "small",
+    layout: "list",
+    size: "mid",
     noun: "roles",
+    count: experience.length,
     scrawl: "Receipts",
     screen: "Receipts",
-    cards: experience.map((x) => ({
-      key: x.org,
-      label: x.org,
-      visual: <RoleMark logo={x.logo} initials={x.initials} org={x.org} />,
-      body: (
-        <>
-          <h3 className="card-title">{x.org}</h3>
-          <p className="card-meta">{x.when}</p>
-          <p className="card-role">{x.role}</p>
-          {x.href && (
-            <p className="card-links">
-              <a href={x.href}>{x.linkLabel}</a>
-            </p>
-          )}
-        </>
-      ),
-    })),
+    cards: [
+      {
+        key: "roles",
+        label: "Roles",
+        body: (
+          <ol className="roles">
+            {experience.map((x) => (
+              <li key={x.org}>
+                <span className="role-logo">
+                  {/* Official logos keep their own proportions, so a plain img. */}
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={x.logo} alt="" loading="lazy" />
+                </span>
+                <div className="role-what">
+                  <h3 className="card-title">{x.org}</h3>
+                  <p className="card-role">{x.role}</p>
+                  <p className="card-text">{x.did}</p>
+                </div>
+                <p className="role-when">{x.when}</p>
+                <a className="role-link" href={x.href}>
+                  {x.linkLabel}
+                </a>
+              </li>
+            ))}
+          </ol>
+        ),
+      },
+    ],
   },
 ];
 
@@ -265,7 +280,7 @@ function Desk() {
       <div className="desk-head">
         <h2 className="desk-title">Moving a shop&apos;s paperwork onto one screen</h2>
         {/* For skimmers: the same sheets as a plain page (shown only while the cabinet plays). */}
-        <a className="desk-switch" href="?static#method">
+        <a className="desk-switch" href="?static#projects">
           See all work on one page
         </a>
       </div>
@@ -306,7 +321,7 @@ export default function Cabinet() {
         ))}
       </div>
       {/* On the one-page view (?static): back to the moving cabinet, at the folder in view. */}
-      <a className="plain-back" href="?#method" data-plain-back>
+      <a className="plain-back" href="?#projects" data-plain-back>
         Back to the folders
       </a>
       <CabinetMotion steps={folders.map((f) => f.step)} />
@@ -368,8 +383,8 @@ function FolderFile({ folder: f, index }: { folder: FolderSpec; index: number })
       </div>
       <div className="deck" data-deck aria-hidden="true" />
       <ol className="cards">
-        {f.cards.map((c, k) => (
-          <li key={c.key} className="card" data-card data-sheet={sheets[k % 3]}>
+        {f.cards.map((c) => (
+          <li key={c.key} className="card" data-card>
             <article className="card-sheet" data-layout={f.layout}>
               {c.visual && <div className="card-visual">{c.visual}</div>}
               <div className="card-body">{c.body}</div>

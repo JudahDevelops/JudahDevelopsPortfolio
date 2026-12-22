@@ -2,7 +2,7 @@
 
 Portfolio for Judah Oka, software developer building systems and AI automations for businesses in Abuja. Live at https://judah-develops-portfolio.vercel.app (Vercel deploys from `main`).
 
-Next.js 16 (App Router), plain CSS, no animation library. The sections are a scroll-driven filing cabinet (`components/CabinetMotion.tsx`); `?static` or reduced motion shows the same content as a plain page.
+Next.js 16 (App Router), plain CSS, no animation library. The sections are a scroll-driven filing cabinet of full-screen folders (`components/CabinetMotion.tsx`); `?static`, reduced motion or a very short screen shows the same content as a plain page.
 
 ## Run
 

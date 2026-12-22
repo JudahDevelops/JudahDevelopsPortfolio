@@ -5,16 +5,17 @@ import HeroObjects from "@/components/HeroObjects";
 import ShotViewer from "@/components/ShotViewer";
 
 const EMAIL = "judahdevelops@gmail.com";
-const WHATSAPP = "https://wa.me/2349035837363";
+// Opens with the first line written, so the message is easy to send.
+const WHATSAPP = `https://wa.me/2349035837363?text=${encodeURIComponent("Hi Judah, I saw your website.")}`;
 const GITHUB = "https://github.com/JudahDevelops";
 
 // The header's folders, front to back, in cabinet order. Phones use the
 // short tab names and drop Contact (the floating Email button does that
 // job), so Home and the five sections fit.
 const NAV: { id: string; label: string; tone: string; short?: string; wideOnly?: boolean }[] = [
-  { id: "method", label: "Method", tone: "slate" },
+  { id: "projects", label: "Projects", tone: "straw" },
   { id: "websites", label: "Websites", tone: "rose", short: "Sites" },
-  { id: "tools", label: "Tools", tone: "straw" },
+  { id: "method", label: "Method", tone: "slate" },
   { id: "skills", label: "Skills", tone: "lilac" },
   { id: "experience", label: "Work history", tone: "teal", short: "History" },
   { id: "contact", label: "Contact", tone: "sage", wideOnly: true },
@@ -46,11 +47,11 @@ export default function Home() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(PERSON) }} />
-      <a className="skip-link" href="#method">
+      <a className="skip-link" href="#projects">
         Skip to my work
       </a>
       <header className="wrap site-header">
-        <a href="#top" className="name">
+        <a href="#top" className="name" data-tone="manila">
           Home
         </a>
         <nav aria-label="Sections">
@@ -85,18 +86,13 @@ export default function Home() {
       </header>
 
       <main id="top">
-        <section className="wrap hero">
+        {/* The front folder, with the name on its label. */}
+        <section className="wrap hero" data-tone="manila">
           <div className="hero-copy">
-            {/* The name, on a folder of its own. */}
-            <div className="name-folder" data-tone="manila">
-              <span className="nf-sheet" aria-hidden="true" />
-              <p className="nf-front">
-                <span className="nf-label">Judah Oka</span>
-              </p>
-            </div>
-            <h1 className="headline">
-              Software developer building systems and AI automations <span>for businesses in Abuja.</span>
-            </h1>
+            <p className="hero-name">
+              <span className="nf-label">Judah Oka</span>
+            </p>
+            <h1 className="headline">Software developer building systems and AI automations for businesses in Abuja.</h1>
             <p className="lede">Software that takes over the work your team does by hand.</p>
             <div className="actions" data-tone="sage">
               <a className="btn primary" href={`mailto:${EMAIL}`}>
@@ -120,24 +116,40 @@ export default function Home() {
             <p className="contact-tab" aria-hidden="true">
               Contact
             </p>
-            <h2 className="h2">What takes up most of your team&apos;s time?</h2>
-            <div className="contact-actions">
-              <a className="btn primary" href={`mailto:${EMAIL}`}>
-                <MailIcon />
-                Email me
-              </a>
-              <a className="btn" href={WHATSAPP}>
-                WhatsApp
-              </a>
-              <a className="btn" href={GITHUB}>
-                <GitHubIcon />
-                GitHub
-              </a>
+            <div className="contact-main">
+              <div className="contact-ask">
+                <h2 className="h2">What takes up most of your team&apos;s time?</h2>
+                <div className="contact-actions">
+                  <a className="btn primary" href={`mailto:${EMAIL}`}>
+                    <MailIcon />
+                    Email me
+                  </a>
+                  <a className="btn" href={WHATSAPP}>
+                    WhatsApp
+                  </a>
+                  <a className="btn" href={GITHUB}>
+                    <GitHubIcon />
+                    GitHub
+                  </a>
+                </div>
+                <a className="email" href={`mailto:${EMAIL}`}>
+                  {EMAIL}
+                </a>
+                <p className="contact-phone">WhatsApp +234 903 583 7363</p>
+              </div>
+              <div className="about">
+                <h3>About me</h3>
+                <p>
+                  I&apos;m Judah Oka, a software developer in Abuja. I look at the repetitive work a business does by
+                  hand, like chasing invoices, answering the same customer questions or updating spreadsheets, and
+                  build software that does it.
+                </p>
+                <p>
+                  I study Computer Science at Nile University of Nigeria. Before consulting I was a frontend developer
+                  at Belsoft Systems.
+                </p>
+              </div>
             </div>
-            <a className="email" href={`mailto:${EMAIL}`}>
-              {EMAIL}
-            </a>
-            <p className="contact-phone">WhatsApp +234 903 583 7363</p>
             <footer className="footer small">
               <span>Judah Oka, Abuja</span>
             </footer>

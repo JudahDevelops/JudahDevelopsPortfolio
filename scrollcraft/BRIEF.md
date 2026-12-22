@@ -126,3 +126,10 @@ From a critical review with ui-ux-pro-max and better-ui. The name moved onto its
 
 
 Revision, 2026-11-12 (later): the hero was simplified at the owner's request ("way too much going on"). The paper notes, sales and money-owed cards, proof strip and pointer drift are gone; it is now the name folder, headline, lede, two buttons and one picture (the answered chat and the code step).
+
+
+## Revision, 2026-12-22: full-screen folders
+
+The owner rated the site 7/10, asked for 10/10, then said "feel free to redesign the site". The concept stayed; the layout changed. Each folder now fills the screen in its colour, as the hero and contact already did, and its sheets come out over the lip and lie on its front at about twice their old area. Order is work first: Projects (led by Study Hub), Websites, Method, Skills, Work history. Every card has a real screenshot, with a phone version for phones; work history is one sheet; contact gained an About sheet. Still out by the owner's earlier decisions: the n8n workflows folder and the Clients folder.
+
+Later the same day ("fix the hero too"): the hero became the front folder at full size, in manila instead of pale cream with a dot grid. The name moved from a miniature folder to a large typed label on the real one, the two floating cards became one sheet with a single thread (question, code, reply), and the header's tabs took the cabinet's size and even spacing.
